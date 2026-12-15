@@ -75,6 +75,45 @@ Deno.serve(async (req: Request) => {
     const user = userData.user;
     if (userError || !user) return fail("Сессия недействительна.", 401);
 
+    if (mode === "badge_get") {
+      const nickname = String(body.nickname || user.user_metadata?.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Некорректный ник.");
+      const { data: target, error: targetError } = await admin.from("player_profiles")
+        .select("user_id,username").eq("username_normalized", nickname).maybeSingle();
+      if (targetError) throw targetError;
+      if (!target) return fail("Игрок с таким ником не найден.", 404);
+      const { data: badge, error: badgeError } = await admin.from("player_profile_badges")
+        .select("color").eq("user_id", target.user_id).maybeSingle();
+      if (badgeError) throw badgeError;
+      return reply({ nickname: target.username, color: badge?.color || null });
+    }
+
+    if (mode === "badge_set" || mode === "badge_remove") {
+      const { data: actor, error: actorError } = await admin.from("player_profiles")
+        .select("username").eq("user_id", user.id).single();
+      if (actorError) throw actorError;
+      if (String(actor.username).toLowerCase() !== "official") return fail("Нет доступа к панели администратора.", 403);
+      const nickname = String(body.nickname || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Некорректный ник.");
+      const { data: target, error: targetError } = await admin.from("player_profiles")
+        .select("user_id,username").eq("username_normalized", nickname).maybeSingle();
+      if (targetError) throw targetError;
+      if (!target) return fail("Игрок с таким ником не найден.", 404);
+      if (mode === "badge_remove") {
+        const { error } = await admin.from("player_profile_badges").delete().eq("user_id", target.user_id);
+        if (error) throw error;
+        return reply({ ok: true, nickname: target.username, color: null });
+      }
+      const color = String(body.color || "");
+      if (!["blue", "green", "yellow", "black"].includes(color)) return fail("Неизвестный цвет галочки.");
+      const { error } = await admin.from("player_profile_badges").upsert(
+        { user_id: target.user_id, color, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+      return reply({ ok: true, nickname: target.username, color });
+    }
+
     if (mode === "load") {
       const [{ data: profile, error: profileError }, { data: wallet, error: walletError }, { data: save, error: saveError }] = await Promise.all([
         admin.from("player_profiles").select("username").eq("user_id", user.id).single(),
