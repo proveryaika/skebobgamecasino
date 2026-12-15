@@ -74,6 +74,10 @@ async function adminAction(action,body={}){
  if(action==="popular_games")return authCall("admin_popular_games",{});
  if(action==="game_stats")return authCall("admin_game_stats",{});
  if(action==="track_launch")return authCall("admin_track_launch",{game_id:body.game_id});
+
+ if(action==="support_list")return authCall("admin_support_list",{});
+ if(action==="support_messages")return authCall("admin_support_messages",{ticket_id:body.ticket_id});
+ if(action==="support_reply")return authCall("admin_support_reply",{ticket_id:body.ticket_id,message:body.message});
  throw new Error("Эта административная функция пока не подключена к серверу.");
 }
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();return window.skebobIsAdmin;}
@@ -107,6 +111,12 @@ window.skebobGetMyBadge=async()=>{const d=await adminAction("my_badge");return d
 window.skebobShowPendingGlobalAnnouncements=async()=>{const d=await adminAction("pending");for(const item of d.announcements||[]){await adminAction("mark_pending_read",{kind:"announcement",id:item.id});if(typeof showPlayerNotification==="function")await showPlayerNotification(item.message);}return true;};
 window.skebobShowPendingNotifications=async()=>{const d=await adminAction("pending");for(const item of d.notifications||[]){await adminAction("mark_pending_read",{kind:"notification",id:item.id});if(typeof showPlayerNotification==="function")await showPlayerNotification(item.message);}return true;};
 window.skebobTrackGameLaunch=async(gameId)=>{try{await adminAction("track_launch",{game_id:gameId});return true;}catch(e){console.warn("Game launch tracking:",e);return false;}};
+
+window.skebobSupportGet=async()=>authCall("support_get",{});
+window.skebobSupportSend=async(message,ticketId)=>authCall("support_send",{message,ticket_id:ticketId||""});
+window.skebobAdminSupportList=async()=>adminAction("support_list",{});
+window.skebobAdminSupportMessages=async(ticketId)=>adminAction("support_messages",{ticket_id:ticketId});
+window.skebobAdminSupportReply=async(ticketId,message)=>adminAction("support_reply",{ticket_id:ticketId,message});
 window.skebobPlayUpgrade=async function(bet,multiplier){
  const data=await authCall("play_upgrade",{bet,multiplier});
  const round=data.round;
