@@ -2949,15 +2949,15 @@ class="hidden"
 <div class="small">Выдача постоянных галочек игрокам по нику.</div>
 <input id="officialBadgeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
-<button type="button" data-official-badge-color="blue">🔵 Голубая</button><button type="button" data-official-badge-color="green">🟢 Зелёная</button><button type="button" data-official-badge-color="yellow">🟡 Жёлтая</button><button type="button" data-official-badge-color="black">⚫ Чёрная</button>
+<button type="button" data-official-badge-color="blue" onclick="window.setOfficialBadgeColor('blue',this)">🔵 Голубая</button><button type="button" data-official-badge-color="green" onclick="window.setOfficialBadgeColor('green',this)">🟢 Зелёная</button><button type="button" data-official-badge-color="yellow" onclick="window.setOfficialBadgeColor('yellow',this)">🟡 Жёлтая</button><button type="button" data-official-badge-color="black" onclick="window.setOfficialBadgeColor('black',this)">⚫ Чёрная</button>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-<button type="button" class="goldbtn" id="officialBadgeGive">Выдать галочку</button><button type="button" class="secondary" id="officialBadgeCheck">Проверить ник</button>
+<button type="button" class="goldbtn" id="officialBadgeGive" onclick="window.runOfficialBadgeAdmin('give')">Выдать галочку</button><button type="button" class="secondary" id="officialBadgeCheck" onclick="window.runOfficialBadgeAdmin('check')">Проверить ник</button>
 </div>
 <div class="panel" style="margin-top:14px;padding:12px;border:1px solid var(--border2)">
 <b>Забрать галочку по нику</b>
 <input id="officialBadgeRevokeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока, у которого забрать галочку" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
-<button type="button" class="secondary" id="officialBadgeRevoke" style="margin-top:10px;width:100%">✖ ЗАБРАТЬ ГАЛОЧКУ</button>
+<button type="button" class="secondary" id="officialBadgeRevoke" onclick="window.runOfficialBadgeAdmin('revoke')" style="margin-top:10px;width:100%">✖ ЗАБРАТЬ ГАЛОЧКУ</button>
 </div>
 <div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
 </div>
@@ -7209,6 +7209,7 @@ async function verifyOfficialBadgeAdmin(){
   if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"Проверка сервера не пройдена — действия будут отклонены.";
  }catch(error){if(status)status.textContent="Панель отображается; серверная проверка: "+(error.message||"ошибка запроса");}
 }
+window.setOfficialBadgeColor=function(color,button){officialBadgeSelectedColor=color;document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");};
 async function runOfficialBadgeAdmin(action){
  const input=document.getElementById(action==="revoke"?"officialBadgeRevokeTarget":"officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
  const nickname=(input?.value||"").trim().toLowerCase();
@@ -7222,13 +7223,7 @@ async function runOfficialBadgeAdmin(action){
   status.textContent=action==="give"?"✓ Галочка выдана игроку "+result.nickname+" ("+result.color+").":action==="revoke"?"✓ Галочка снята у игрока "+result.nickname+".":result.nickname+": "+(result.color||"галочки нет");
  }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
 }
-document.querySelectorAll("[data-official-badge-color]").forEach(button=>button.addEventListener("click",()=>{
- officialBadgeSelectedColor=button.dataset.officialBadgeColor;
- document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");
-}));
-document.getElementById("officialBadgeGive")?.addEventListener("click",()=>runOfficialBadgeAdmin("give"));
-document.getElementById("officialBadgeRevoke")?.addEventListener("click",()=>runOfficialBadgeAdmin("revoke"));
-document.getElementById("officialBadgeCheck")?.addEventListener("click",()=>runOfficialBadgeAdmin("check"));
+window.runOfficialBadgeAdmin=runOfficialBadgeAdmin;
 window.addEventListener("skebob-auth-ready",async()=>{await verifyOfficialBadgeAdmin();if(window.refreshMyPlayerBadge)await window.refreshMyPlayerBadge();});
 
 window.refreshMyPlayerBadge=async function(){
@@ -7388,7 +7383,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=badge-api-fix-20261215-4"></script>
+<script src="./supabase-auth.js?v=badge-buttons-direct-20261215-5"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
