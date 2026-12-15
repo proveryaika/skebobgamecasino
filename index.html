@@ -7195,7 +7195,7 @@ function updateNicknameUI(){
  if(adminPanel)adminPanel.style.display=nick.trim().toLowerCase()==="official"?"block":"none";
  renderSpecialAccountControls();
 }
-let officialBadgeSelectedColor="blue";
+var officialBadgeSelectedColor="blue";
 async function verifyOfficialBadgeAdmin(){
  const panel=document.getElementById("officialBadgeAdminPanel");
  const status=document.getElementById("officialBadgeStatus");
