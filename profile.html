@@ -55,6 +55,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  const badgeClasses={yellow:'verified-gold',green:'verified-green',blue:'verified-blue',black:'verified-black'};
  let selectedColor='blue';
  let currentBadge=null;
+ let serverOfficial=false;
  function currentNick(){
   try{
    const account=JSON.parse(localStorage.getItem('skebobAccount')||'{}');
@@ -70,11 +71,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  function render(){
   const nick=currentNick();
   shown.textContent=nick;
-  tools.style.display=isOfficial()?'block':'none';
+  tools.style.display=serverOfficial?'block':'none';
   document.querySelectorAll('[data-badge-color]').forEach(button=>button.classList.toggle('active',button.dataset.badgeColor===selectedColor));
   if(currentBadge&&badgeClasses[currentBadge]){
    const mark=document.createElement('span');mark.className='verified '+badgeClasses[currentBadge];mark.textContent='✓';mark.title='Подтверждённый профиль';mark.setAttribute('aria-label','Отметка верификации');shown.appendChild(mark);
   }
+ }
+ async function verifyOfficial(){
+  try{const result=await window.skebobCheckOfficialAccount();serverOfficial=result.is_official===true;}catch(_){serverOfficial=false;}
+  render();
  }
  async function refreshOwnBadge(){
   const nick=currentNick();
@@ -102,9 +107,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   localStorage.setItem('skebobProfileLight',document.body.classList.contains('light')?'1':'0');
  });
  if(localStorage.getItem('skebobProfileLight')==='1')document.body.classList.add('light');
- window.addEventListener('skebob-auth-ready',async()=>{render();await refreshOwnBadge();});
+ window.addEventListener('skebob-auth-ready',async()=>{await verifyOfficial();await refreshOwnBadge();});
  render();
- if(window.initSupabaseAuth)window.initSupabaseAuth().then(async()=>{render();await refreshOwnBadge();}).catch(e=>console.warn('Auth init:',e));
+ if(window.initSupabaseAuth)window.initSupabaseAuth().then(async()=>{await verifyOfficial();await refreshOwnBadge();}).catch(e=>console.warn('Auth init:',e));
 })();</script>
 </body>
 </html>
