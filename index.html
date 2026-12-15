@@ -7195,7 +7195,7 @@ function updateNicknameUI(){
  if(adminPanel)adminPanel.style.display=nick.trim().toLowerCase()==="official"?"block":"none";
  renderSpecialAccountControls();
 }
-var officialBadgeSelectedColor="blue";
+window.officialBadgeSelectedColor="blue";
 async function verifyOfficialBadgeAdmin(){
  const panel=document.getElementById("officialBadgeAdminPanel");
  const status=document.getElementById("officialBadgeStatus");
@@ -7209,7 +7209,7 @@ async function verifyOfficialBadgeAdmin(){
   if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"Проверка сервера не пройдена — действия будут отклонены.";
  }catch(error){if(status)status.textContent="Панель отображается; серверная проверка: "+(error.message||"ошибка запроса");}
 }
-window.setOfficialBadgeColor=function(color,button){officialBadgeSelectedColor=color;document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");};
+window.setOfficialBadgeColor=function(color,button){window.officialBadgeSelectedColor=color;document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");};
 async function runOfficialBadgeAdmin(action){
  const input=document.getElementById(action==="revoke"?"officialBadgeRevokeTarget":"officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
  const nickname=(input?.value||"").trim().toLowerCase();
@@ -7217,7 +7217,7 @@ async function runOfficialBadgeAdmin(action){
  status.textContent="Обрабатываю запрос…";
  try{
   let result;
-  if(action==="give")result=await window.skebobAdminSetBadge(nickname,officialBadgeSelectedColor);
+  if(action==="give")result=await window.skebobAdminSetBadge(nickname,window.officialBadgeSelectedColor);
   else if(action==="revoke")result=await window.skebobAdminRemoveBadge(nickname);
   else result=await window.skebobGetBadgeForNickname(nickname);
   status.textContent=action==="give"?"✓ Галочка выдана игроку "+result.nickname+" ("+result.color+").":action==="revoke"?"✓ Галочка снята у игрока "+result.nickname+".":result.nickname+": "+(result.color||"галочки нет");
