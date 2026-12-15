@@ -2964,6 +2964,7 @@ class="hidden"
 <b>⭐ Управление звёздами по нику</b>
 <input id="officialStarsTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <input id="officialStarsAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Количество звёзд" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<input id="officialStarsReason" type="text" maxlength="240" autocomplete="off" placeholder="Причина изменения баланса (обязательно)" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
 <button type="button" class="goldbtn" style="flex:1" onclick="window.runOfficialStarsAdmin('add')">➕ ВЫДАТЬ ЗВЁЗДЫ</button>
 <button type="button" class="secondary" style="flex:1" onclick="window.runOfficialStarsAdmin('remove')">➖ ЗАБРАТЬ ЗВЁЗДЫ</button>
@@ -2973,6 +2974,21 @@ class="hidden"
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
 <button type="button" class="goldbtn" onclick="openPlayerAccountsModal()">👥 Все аккаунты</button>
 <button type="button" class="secondary" onclick="openProfileLookupModal()">🔎 Проверка по нику</button>
+</div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid #9a72cf">
+<b>🛠️ Обслуживание сайта</b>
+<div class="small" style="margin:6px 0">При включении сайт будет доступен только аккаунту official. Остальные игроки увидят экран обслуживания.</div>
+<button type="button" class="secondary" id="officialMaintenanceToggle" style="width:100%" onclick="window.toggleOfficialMaintenance()">ЗАГРУЗКА СТАТУСА…</button>
+<div id="officialMaintenanceStatus" class="small" role="status" style="margin-top:7px"></div>
+</div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid var(--border2)">
+<b>📊 Активность игроков</b>
+<div id="officialAdminStats" class="small" style="margin-top:8px">Загружаем статистику…</div>
+<button type="button" class="secondary" style="width:100%;margin-top:9px" onclick="window.refreshOfficialAdminStats()">↻ ОБНОВИТЬ СТАТИСТИКУ</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<button type="button" class="secondary" onclick="window.openOnlinePlayersModal()">🟢 Онлайн игроки</button>
+<button type="button" class="secondary" onclick="window.openWalletHistoryModal()">📜 История ⭐</button>
 </div>
 <div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
 </div>
@@ -7124,7 +7140,15 @@ function openPlayerAccountsModal(){
     if(player.badge_color){const mark=document.createElement("span");mark.textContent=" ✓";mark.style.color="#4b9cff";name.appendChild(mark);}
     info.append(name,detail);
     const status=document.createElement("span");status.textContent=player.is_online?"В СЕТИ":"ОФЛАЙН";status.style.cssText="font-size:10px;font-weight:800;color:"+(player.is_online?"#65d995":"var(--muted)");
-    row.append(number,info,status);list.appendChild(row);
+    const actions=document.createElement("div");actions.style.cssText="display:flex;flex-direction:column;gap:5px;flex-shrink:0";
+    if(String(player.nickname||"").toLowerCase()!=="official"){
+     const ban=document.createElement("button");ban.type="button";ban.textContent=player.is_banned?"РАЗБЛОК.":"БЛОК";ban.style.cssText="padding:6px 7px;border-radius:7px;border:1px solid "+(player.is_banned?"#4c9":"#d66")+";background:transparent;color:var(--text);font-size:10px";
+     ban.addEventListener("click",async()=>{const why=player.is_banned?"Разблокирован владельцем":(prompt("Причина блокировки игрока "+player.nickname+":","Нарушение правил")||"").trim();if(!player.is_banned&&why.length<3)return;ban.disabled=true;try{await window.skebobSetPlayerBan(player.nickname,!player.is_banned,why);await load();}catch(err){error.textContent=err.message||"Не удалось изменить блокировку";ban.disabled=false;}});
+     const del=document.createElement("button");del.type="button";del.textContent="УДАЛИТЬ";del.style.cssText="padding:6px 7px;border-radius:7px;border:1px solid #d66;background:transparent;color:#ff8585;font-size:10px";
+     del.addEventListener("click",async()=>{if(!confirm("Удалить аккаунт "+player.nickname+" без возможности восстановления?"))return;del.disabled=true;try{await window.skebobDeletePlayer(player.nickname);await load();}catch(err){error.textContent=err.message||"Не удалось удалить аккаунт";del.disabled=false;}});
+     actions.append(ban,del);
+    }
+    row.append(number,info,status,actions);list.appendChild(row);
    });
   }catch(e){count.textContent="Не удалось загрузить список";list.textContent="";error.textContent=e?.message||"Ошибка загрузки аккаунтов.";}
   finally{refresh.disabled=false;refresh.textContent="↻ ОБНОВИТЬ";}
@@ -7257,6 +7281,47 @@ async function runOfficialBadgeAdmin(action){
  }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
 }
 window.runOfficialBadgeAdmin=runOfficialBadgeAdmin;
+
+window.refreshOfficialAdminStats=async function(){
+ const box=document.getElementById("officialAdminStats");if(!box)return;
+ box.textContent="Загружаем статистику…";
+ try{const s=await window.skebobGetAdminStats();box.innerHTML="";
+  const rows=[["Всего аккаунтов",s.total_players],["Активны за 24 часа",s.active_24h],["Активны за 7 дней",s.active_7d],["Сейчас онлайн",s.online_now]];
+  rows.forEach(([label,value])=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2)";const a=document.createElement("span");a.textContent=label;const b=document.createElement("b");b.textContent=Number(value||0).toLocaleString("ru-RU");row.append(a,b);box.appendChild(row);});
+  const toggle=document.getElementById("officialMaintenanceToggle");if(toggle){toggle.dataset.enabled=s.maintenance_mode?"1":"0";toggle.textContent=s.maintenance_mode?"🔴 ВЫКЛЮЧИТЬ ОБСЛУЖИВАНИЕ":"🟢 ВКЛЮЧИТЬ ОБСЛУЖИВАНИЕ";toggle.style.borderColor=s.maintenance_mode?"#e34b55":"#24cf78";}
+  const status=document.getElementById("officialMaintenanceStatus");if(status)status.textContent=s.maintenance_mode?"Сайт закрыт для всех, кроме official.":"Сайт открыт для игроков.";
+ }catch(e){box.textContent="Ошибка статистики: "+(e.message||"неизвестно");}
+};
+window.toggleOfficialMaintenance=async function(){
+ const button=document.getElementById("officialMaintenanceToggle"),status=document.getElementById("officialMaintenanceStatus");if(!button||button.disabled)return;
+ const enable=button.dataset.enabled!=="1";
+ if(enable&&!confirm("Включить обслуживание? Все игроки, кроме official, потеряют доступ к сайту."))return;
+ button.disabled=true;button.textContent="СОХРАНЯЕМ…";
+ try{const r=await window.skebobSetMaintenance(enable);button.dataset.enabled=r.maintenance_mode?"1":"0";if(status)status.textContent=r.maintenance_mode?"Обслуживание включено. Доступ только у official.":"Обслуживание выключено. Игроки снова могут войти.";await window.refreshOfficialAdminStats();}
+ catch(e){if(status)status.textContent="Ошибка: "+(e.message||"не удалось изменить режим");}
+ finally{button.disabled=false;}
+};
+window.openOnlinePlayersModal=async function(){
+ const old=document.getElementById("onlinePlayersModal");if(old)old.remove();
+ const o=document.createElement("div");o.id="onlinePlayersModal";o.style.cssText="position:fixed;inset:0;z-index:32020;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px";
+ const p=document.createElement("div");p.style.cssText="width:100%;max-width:430px;max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid #24cf78;border-radius:16px;padding:16px";
+ p.innerHTML='<h3 style="color:#24cf78;margin:0 0 10px">🟢 ИГРОКИ ОНЛАЙН</h3><div id="onlinePlayersList" class="small">Загрузка…</div><button id="onlinePlayersClose" class="goldbtn" style="width:100%">ЗАКРЫТЬ</button>';
+ o.appendChild(p);document.body.appendChild(o);const close=()=>o.remove();p.querySelector("#onlinePlayersClose").onclick=close;o.addEventListener("click",e=>{if(e.target===o)close();});
+ try{const players=await window.skebobGetAllPlayerAccounts(),online=players.filter(x=>x.is_online);const box=p.querySelector("#onlinePlayersList");box.textContent=online.length?"": "Сейчас нет игроков онлайн.";online.forEach(x=>{const r=document.createElement("div");r.style.cssText="padding:9px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between";const n=document.createElement("b");n.textContent=x.nickname;const t=document.createElement("span");t.textContent=Number(x.balance||0).toLocaleString("ru-RU")+" ⭐";r.append(n,t);box.appendChild(r);});}
+ catch(e){p.querySelector("#onlinePlayersList").textContent="Ошибка: "+(e.message||"не удалось загрузить список");}
+};
+window.openWalletHistoryModal=async function(nickname){
+ const old=document.getElementById("walletHistoryModal");if(old)old.remove();
+ const o=document.createElement("div");o.id="walletHistoryModal";o.style.cssText="position:fixed;inset:0;z-index:32030;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px";
+ const p=document.createElement("div");p.style.cssText="width:100%;max-width:520px;max-height:85vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:16px;padding:16px";
+ p.innerHTML='<h3 style="color:var(--gold);margin:0 0 10px">📜 ИСТОРИЯ НАЧИСЛЕНИЙ И СПИСАНИЙ</h3><input id="walletHistoryNickname" maxlength="20" placeholder="Фильтр по нику (необязательно)" style="width:100%;padding:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:9px"><button id="walletHistoryLoad" class="secondary" style="width:100%">ПОКАЗАТЬ</button><div id="walletHistoryRows" class="small" style="margin:12px 0">Загрузка…</div><button id="walletHistoryClose" class="goldbtn" style="width:100%">ЗАКРЫТЬ</button>';
+ o.appendChild(p);document.body.appendChild(o);const close=()=>o.remove();p.querySelector("#walletHistoryClose").onclick=close;o.addEventListener("click",e=>{if(e.target===o)close();});
+ const input=p.querySelector("#walletHistoryNickname"),box=p.querySelector("#walletHistoryRows"),btn=p.querySelector("#walletHistoryLoad");if(nickname)input.value=nickname;
+ const load=async()=>{btn.disabled=true;box.textContent="Загружаем историю…";try{const d=await window.skebobGetWalletHistory(input.value.trim()),rows=d.transactions||[];box.innerHTML="";if(!rows.length){box.textContent="Операций пока нет.";return;}rows.forEach(x=>{const r=document.createElement("div");r.style.cssText="padding:10px 0;border-bottom:1px solid var(--border2)";const title=document.createElement("b");title.textContent=(x.direction==="add"?"+":"−")+Number(x.amount).toLocaleString("ru-RU")+" ⭐ · "+x.nickname;const detail=document.createElement("div");detail.textContent="Причина: "+x.reason;detail.style.cssText="margin-top:4px;color:var(--muted);font-size:12px";const date=document.createElement("div");date.textContent=new Date(x.created_at).toLocaleString("ru-RU")+" · Баланс: "+x.old_balance+" → "+x.new_balance+" ⭐";date.style.cssText="margin-top:4px;font-size:11px;color:var(--muted)";r.append(title,detail,date);box.appendChild(r);});}catch(e){box.textContent="Ошибка: "+(e.message||"не удалось загрузить");}finally{btn.disabled=false;}};
+ btn.onclick=load;load();
+};
+window.addEventListener("skebob-auth-ready",()=>{if(window.skebobIsAdmin){window.refreshOfficialAdminStats();}});
+
 window.runOfficialStarsAdmin=async function(direction){
  const nickname=(document.getElementById("officialStarsTarget")?.value||"").trim().toLowerCase();
  const amount=Number(document.getElementById("officialStarsAmount")?.value);
@@ -7265,8 +7330,11 @@ window.runOfficialStarsAdmin=async function(direction){
  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){status.textContent="Введи целое число от 1 до 1 000 000 000.";return;}
  status.textContent="Обрабатываю запрос…";
  try{
-  const result=await window.skebobOfficialAdjustStars(nickname,amount,direction);
-  status.textContent=(direction==="add"?"✓ Выдано ":"✓ Забрано ")+amount.toLocaleString("ru-RU")+" ⭐ у "+result.nickname+". Новый баланс: "+Number(result.new_balance).toLocaleString("ru-RU")+" ⭐.";
+  const reason=(document.getElementById("officialStarsReason")?.value||"").trim();
+ if(reason.length<3){status.textContent="Укажи причину изменения (минимум 3 символа).";return;}
+ const result=await window.skebobOfficialAdjustStars(nickname,amount,direction,reason);
+  const reasonInput=document.getElementById("officialStarsReason");if(reasonInput)reasonInput.value="";
+  status.textContent=(direction==="add"?"✓ Выдано ":"✓ Забрано ")+amount.toLocaleString("ru-RU")+" ⭐ у "+result.nickname+". Новый баланс: "+Number(result.new_balance).toLocaleString("ru-RU")+" ⭐. Причина записана в историю.";
   if(String(window.getNickname?window.getNickname():"").trim().toLowerCase()===nickname&&window.skebobRefreshWallet)await window.skebobRefreshWallet();
  }catch(error){status.textContent="Ошибка: "+(error?.message||"не удалось изменить баланс");}
 };
