@@ -62,7 +62,7 @@ async function adminAction(action,body={}){
  if(action==="stats")return authCall("admin_stats",{});
  if(action==="history")return authCall("admin_wallet_history",{nickname:body.nickname||""});
  if(action==="maintenance")return authCall("admin_set_maintenance",{enabled:body.enabled===true});
- if(action==="ban")return authCall("admin_set_ban",{nickname:body.nickname,banned:body.banned===true,reason:body.reason});
+ if(action==="ban")return authCall("admin_set_ban",{nickname:body.nickname,banned:body.banned===undefined?true:body.banned===true,reason:body.reason,months:body.months,days:body.days});
  if(action==="delete_player")return authCall("admin_delete_player",{nickname:body.nickname});
  if(action==="freeze")return authCall("admin_freeze",{nickname:body.nickname,months:body.months,days:body.days});
  if(action==="unban")return authCall("admin_unban",{nickname:body.nickname});
