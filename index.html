@@ -7186,6 +7186,8 @@ function updateNicknameUI(){
  if(logoutButton)logoutButton.style.display=nick.trim().toLowerCase()==="test7273"?"inline-block":"none";
  const p=document.getElementById("profileNickname");
  if(p)p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");
+ const adminPanel=document.getElementById("officialBadgeAdminPanel");
+ if(adminPanel)adminPanel.style.display=nick.trim().toLowerCase()==="official"?"block":"none";
  renderSpecialAccountControls();
 }
 let officialBadgeSelectedColor="blue";
@@ -7193,13 +7195,14 @@ async function verifyOfficialBadgeAdmin(){
  const panel=document.getElementById("officialBadgeAdminPanel");
  const status=document.getElementById("officialBadgeStatus");
  if(!panel)return;
- panel.style.display="none";
- if(!window.skebobCheckOfficialAccount){if(status)status.textContent="Не загружен модуль авторизации.";return;}
+ const isOfficial=String(window.getNickname?window.getNickname():"").trim().toLowerCase()==="official";
+ panel.style.display=isOfficial?"block":"none";
+ if(!isOfficial)return;
+ if(!window.skebobCheckOfficialAccount){if(status)status.textContent="Панель открыта. Серверная проверка будет выполнена при действии.";return;}
  try{
   const result=await window.skebobCheckOfficialAccount();
-  panel.style.display=result&&result.is_official===true?"block":"none";
-  if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"";
- }catch(error){if(status)status.textContent="Не удалось проверить права: "+(error.message||"ошибка запроса");}
+  if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"Проверка сервера не пройдена — действия будут отклонены.";
+ }catch(error){if(status)status.textContent="Панель отображается; серверная проверка: "+(error.message||"ошибка запроса");}
 }
 async function runOfficialBadgeAdmin(action){
  const input=document.getElementById("officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
