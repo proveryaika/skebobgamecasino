@@ -6860,7 +6860,7 @@ function renderSpecialAccountControls(){
  if(window.skebobIsAdmin===true){
   html+='<div style="display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px"><button type="button" class="goldbtn" style="width:100%" onclick="openMoneyGrantModal()">⭐ ВЫДАТЬ ЗВЁЗДЫ ПО НИКУ</button><button type="button" class="goldbtn" style="width:100%;background:linear-gradient(135deg,#6335bd,#35116e)" onclick="openProfileLookupModal()">🔎 ПРОВЕРИТЬ АККАУНТ ПО НИКУ</button><button type="button" class="goldbtn" style="width:100%;background:linear-gradient(135deg,#245fa8,#173c70)" onclick="openPlayerAccountsModal()">👥 ПОКАЗАТЬ ВСЕ АККАУНТЫ</button></div>';
  }
- if(isOfficial){html+='<button type="button" class="goldbtn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#6939a9,#35165e)" onclick="openOfficialSupport()">💬 ОБРАЩЕНИЯ В ПОДДЕРЖКУ</button>';}
+ if(window.skebobIsAdmin===true){html+='<button type="button" class="goldbtn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#6939a9,#35165e)" onclick="openOfficialSupport()">💬 ОБРАЩЕНИЯ В ПОДДЕРЖКУ</button>';}
  host.innerHTML=html+'</div>';
 }
 
@@ -7240,7 +7240,7 @@ function updateNicknameUI(){
  const p=document.getElementById("profileNickname");
  if(p){p.classList.add("no-copy-nick");p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");}
  const adminPanel=document.getElementById("officialBadgeAdminPanel");
- if(adminPanel)adminPanel.style.display=nick.trim().toLowerCase()==="official"?"block":"none";
+ if(adminPanel)adminPanel.style.display=window.skebobIsAdmin===true?"block":"none";
  renderSpecialAccountControls();
  if(typeof window.refreshMyPlayerBadge==="function")window.refreshMyPlayerBadge();
 }
@@ -7258,13 +7258,13 @@ async function verifyOfficialBadgeAdmin(){
  const panel=document.getElementById("officialBadgeAdminPanel");
  const status=document.getElementById("officialBadgeStatus");
  if(!panel)return;
- const isOfficial=String(window.getNickname?window.getNickname():"").trim().toLowerCase()==="official";
- panel.style.display=isOfficial?"block":"none";
- if(!isOfficial)return;
+ const isAdmin=window.skebobIsAdmin===true;
+ panel.style.display=isAdmin?"block":"none";
+ if(!isAdmin)return;
  if(!window.skebobCheckOfficialAccount){if(status)status.textContent="Панель открыта. Серверная проверка будет выполнена при действии.";return;}
  try{
   const result=await window.skebobCheckOfficialAccount();
-  if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"Проверка сервера не пройдена — действия будут отклонены.";
+  if(status)status.textContent=result&&result.is_admin===true?"Доступ подтверждён для skebob.":"Проверка сервера не пройдена — действия будут отклонены.";
  }catch(error){if(status)status.textContent="Панель отображается; серверная проверка: "+(error.message||"ошибка запроса");}
 }
 window.setOfficialBadgeColor=function(color,button){window.officialBadgeSelectedColor=color;document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");};
@@ -7501,7 +7501,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=official-support-profile-20261215-1"></script>
+<script src="./supabase-auth.js?v=admin-owner-skebob-20261215-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
