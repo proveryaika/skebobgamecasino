@@ -80,6 +80,32 @@ async function adminAction(action,body={}){
  if(action==="support_reply")return authCall("admin_support_reply",{ticket_id:body.ticket_id,message:body.message});
  throw new Error("Эта административная функция пока не подключена к серверу.");
 }
+window.skebobAdminBanByNickname=async function(){
+ const nickname=(document.getElementById("adminBanNickname")?.value||"").trim();
+ const days=Number(document.getElementById("adminBanDays")?.value);
+ const reason=(document.getElementById("adminBanReason")?.value||"").trim();
+ const status=document.getElementById("adminBanStatus"),button=document.getElementById("adminBanSubmit");
+ if(!/^[a-z0-9_]{3,20}$/i.test(nickname)){if(status)status.textContent="Введи корректный ник (3–20 символов: латиница, цифры, _).";return;}
+ if(!Number.isInteger(days)||days<1||days>3650){if(status)status.textContent="Укажи срок от 1 до 3650 дней.";return;}
+ if(reason.length<3||reason.length>240){if(status)status.textContent="Укажи причину от 3 до 240 символов.";return;}
+ if(!confirm("Заблокировать игрока "+nickname+" на "+days+" дн.?"))return;
+ button.disabled=true;button.textContent="БЛОКИРОВКА…";
+ try{const d=await adminAction("ban",{nickname,banned:true,months:0,days,reason});status.style.color="#65d995";status.textContent="✓ "+d.player_nickname+" заблокирован до "+new Date(d.expires_at).toLocaleString("ru-RU")+". Причина сохранена.";}
+ catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось заблокировать");}
+ finally{button.disabled=false;button.textContent="⛔ ЗАБЛОКИРОВАТЬ";}
+};
+window.skebobAdminDeleteByNickname=async function(){
+ const nickname=(document.getElementById("adminDeleteNickname")?.value||"").trim();
+ const reason=(document.getElementById("adminDeleteReason")?.value||"").trim();
+ const status=document.getElementById("adminDeleteStatus"),button=document.getElementById("adminDeleteSubmit");
+ if(!/^[a-z0-9_]{3,20}$/i.test(nickname)){if(status)status.textContent="Введи корректный ник (3–20 символов: латиница, цифры, _).";return;}
+ if(reason.length<3||reason.length>240){if(status)status.textContent="Укажи причину от 3 до 240 символов.";return;}
+ if(!confirm("ВНИМАНИЕ! Аккаунт "+nickname+" будет удалён без возможности восстановления. Продолжить?"))return;
+ button.disabled=true;button.textContent="УДАЛЕНИЕ…";
+ try{const d=await adminAction("delete_player",{nickname,reason});status.style.color="#65d995";status.textContent="✓ Аккаунт "+d.player_nickname+" удалён. Причина записана в журнал администратора.";document.getElementById("adminDeleteNickname").value="";document.getElementById("adminDeleteReason").value="";}
+ catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось удалить аккаунт");}
+ finally{button.disabled=false;button.textContent="🗑️ УДАЛИТЬ АККАУНТ";}
+};
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof updateNicknameUI==="function")updateNicknameUI();else if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();if(window.skebobIsAdmin&&typeof window.refreshOfficialAdminStats==="function"){window.refreshOfficialAdminStats().catch(e=>console.warn("Admin stats:",e));}return window.skebobIsAdmin;}
 async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refreshMyPlayerBadge==="function")await window.refreshMyPlayerBadge();try{await window.skebobShowPendingGlobalAnnouncements();await window.skebobShowPendingNotifications();}catch(e){console.warn("Pending messages:",e);}}
 
@@ -93,7 +119,7 @@ window.skebobSetPlayerBan=async(nickname,banned,reason)=>adminAction("ban",{nick
 window.skebobDeletePlayer=async(nickname,reason)=>adminAction("delete_player",{nickname,reason:reason||"Удаление через админ-панель"});
 window.skebobSendPlayerNotification=async(nickname,message)=>adminAction("notify",{nickname,message});
 window.skebobPublishGlobalAnnouncement=async(message)=>adminAction("announce",{message});
-window.skebobBanPlayer=async(nickname,months,days)=>adminAction("ban",{nickname,months,days});
+window.skebobBanPlayer=async(nickname,months,days,reason)=>adminAction("ban",{nickname,months,days,reason:reason||"Нарушение правил"});
 window.skebobFreezePlayer=async(nickname,months,days)=>adminAction("freeze",{nickname,months,days});
 window.skebobUnbanPlayer=async(nickname)=>adminAction("unban",{nickname});
 window.skebobCheckOfficialAccount=async()=>authCall("badge_admin_check",{});
