@@ -47,7 +47,7 @@ revoke all on public.peargram_players, public.peargram_wallets, public.peargram_
 create or replace function public.request_peargram_withdrawal(p_telegram_user_id bigint, p_amount bigint)
 returns public.peargram_withdrawals
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
@@ -80,7 +80,7 @@ create or replace function public.admin_credit_peargram_stars(
   p_telegram_user_id bigint, p_amount bigint, p_note text default null
 ) returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 begin
@@ -99,3 +99,6 @@ revoke all on function public.request_peargram_withdrawal(bigint,bigint) from pu
 revoke all on function public.admin_credit_peargram_stars(bigint,bigint,text) from public, anon, authenticated;
 grant execute on function public.request_peargram_withdrawal(bigint,bigint) to service_role;
 grant execute on function public.admin_credit_peargram_stars(bigint,bigint,text) to service_role;
+
+-- The service role is the only caller; client roles have no table or RPC privileges.
+grant all on public.peargram_players, public.peargram_wallets, public.peargram_ledger, public.peargram_withdrawals to service_role;
