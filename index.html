@@ -7114,7 +7114,7 @@ function openPlayerAccountsModal(){
     const row=document.createElement("div");
     row.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 7px;border-bottom:1px solid var(--border2);font-size:13px;overflow-wrap:anywhere";
     const number=document.createElement("span");number.textContent=(index+1)+".";number.style.cssText="color:var(--muted);min-width:24px";
-    const name=document.createElement("span");name.textContent=player.nickname||"Игрок";name.style.cssText="font-weight:600;flex:1";
+    const name=document.createElement("span");name.className="player-nickname no-copy-nick";name.textContent=player.nickname||"Игрок";name.style.cssText="font-weight:600;flex:1";
     const status=document.createElement("span");status.textContent="АККАУНТ";status.style.cssText="font-size:10px;color:var(--muted)";
     row.append(number,name,status);list.appendChild(row);
    });
