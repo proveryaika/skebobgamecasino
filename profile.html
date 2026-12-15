@@ -44,6 +44,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div>
 <div class="actions"><button class="primary" id="giveBadge" type="button">Выдать галочку</button><button id="removeBadge" type="button">Снять галочку</button><button id="checkBadge" type="button">Проверить ник</button></div>
 <div class="notice" id="badgeAdminStatus" role="status" aria-live="polite"></div>
+<div class="card" style="margin-top:16px;border-color:#d5a83d">
+<h3>⭐ Управление звёздами по нику</h3>
+<div class="muted">Выдать или забрать виртуальные звёзды с серверного баланса игрока.</div>
+<div class="field"><input id="officialStarsTarget" maxlength="20" placeholder="Ник игрока" autocomplete="off"></div>
+<div class="field"><input id="officialStarsAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Количество звёзд"></div>
+<div class="actions">
+<button class="primary" id="officialStarsGive" type="button">➕ Выдать звёзды</button>
+<button id="officialStarsRemove" type="button">➖ Забрать звёзды</button>
+</div>
+<div class="notice" id="officialStarsStatus" role="status" aria-live="polite"></div>
+</div>
 </section>
 </main>
 <footer>SKEBOB • Страница профиля</footer>
@@ -88,6 +99,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   if(!nick||nick==='Player')return;
   try{const result=await window.skebobGetBadgeForNickname(nick);currentBadge=result.color||null;render();}catch(e){console.warn('Badge load failed:',e);}
  }
+ const starsStatus=document.getElementById('officialStarsStatus');
+ async function runStars(direction){
+  const nickname=document.getElementById('officialStarsTarget').value.trim().toLowerCase();
+  const amount=Number(document.getElementById('officialStarsAmount').value);
+  if(!/^[a-z0-9_]{3,20}$/.test(nickname)){starsStatus.textContent='Введи корректный ник (3–20 символов).';return;}
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){starsStatus.textContent='Введи целое число от 1 до 1 000 000 000.';return;}
+  starsStatus.textContent='Обрабатываю запрос…';
+  try{
+   const result=await window.skebobOfficialAdjustStars(nickname,amount,direction);
+   starsStatus.textContent=(direction==='add'?'✓ Выдано ':'✓ Забрано ')+amount.toLocaleString('ru-RU')+' ⭐ у '+result.nickname+'. Новый баланс: '+Number(result.new_balance).toLocaleString('ru-RU')+' ⭐.';
+   if(nickname===currentNick().toLowerCase()&&window.skebobRefreshWallet)await window.skebobRefreshWallet();
+  }catch(error){starsStatus.textContent='Ошибка: '+(error.message||'не удалось изменить баланс');}
+ }
+ document.getElementById('officialStarsGive').addEventListener('click',()=>runStars('add'));
+ document.getElementById('officialStarsRemove').addEventListener('click',()=>runStars('remove'));
  const status=document.getElementById('badgeAdminStatus');
  const target=document.getElementById('badgeTargetNick');
  async function runBadge(action){
@@ -109,6 +135,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   localStorage.setItem('skebobProfileLight',document.body.classList.contains('light')?'1':'0');
  });
  if(localStorage.getItem('skebobProfileLight')==='1')document.body.classList.add('light');
+ document.addEventListener('copy',event=>{const selection=window.getSelection();if(selection?.anchorNode?.parentElement?.closest('#shownNick'))event.preventDefault();});
+ document.addEventListener('contextmenu',event=>{if(event.target?.closest?.('#shownNick'))event.preventDefault();});
  window.addEventListener('skebob-auth-ready',async()=>{await verifyOfficial();await refreshOwnBadge();});
  render();
  if(window.initSupabaseAuth)window.initSupabaseAuth().then(async()=>{await verifyOfficial();await refreshOwnBadge();}).catch(e=>console.warn('Auth init:',e));
