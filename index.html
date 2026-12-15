@@ -7217,7 +7217,7 @@ async function runOfficialBadgeAdmin(action){
  status.textContent="Обрабатываю запрос…";
  try{
   let result;
-  if(action==="give")result=await window.skebobAdminSetBadge(nickname,window.officialBadgeSelectedColor);
+  if(action==="give"){const selectedButton=Array.from(document.querySelectorAll("[data-official-badge-color]")).find(b=>b.style.outline&&b.style.outline!=="none");const rawColor=selectedButton?.dataset.officialBadgeColor||window.officialBadgeSelectedColor||"blue";const selectedColor=String(rawColor).trim().toLowerCase();const safeColor=["blue","green","yellow","black"].includes(selectedColor)?selectedColor:"blue";result=await window.skebobAdminSetBadge(nickname,safeColor);}
   else if(action==="revoke")result=await window.skebobAdminRemoveBadge(nickname);
   else result=await window.skebobGetBadgeForNickname(nickname);
   status.textContent=action==="give"?"✓ Галочка выдана игроку "+result.nickname+" ("+result.color+").":action==="revoke"?"✓ Галочка снята у игрока "+result.nickname+".":result.nickname+": "+(result.color||"галочки нет");
