@@ -64,13 +64,14 @@ Deno.serve(async (req) => {
     await db.from("peargram_wallets").upsert({ telegram_user_id: Number(user.id) }, { onConflict: "telegram_user_id", ignoreDuplicates: true });
 
     if (body.action === "withdraw") {
-      const amount = Number(body.amount);
+      throw new Error("Вывод временно отключён до подключения и проверки официального PearGram payout API.");
+      /* const amount = Number(body.amount);
       if (!Number.isSafeInteger(amount) || amount < 2500) throw new Error("Минимальный вывод — 2500 ⭐");
       const { data, error } = await db.rpc("request_peargram_withdrawal", {
         p_telegram_user_id: Number(user.id), p_amount: amount,
       });
       if (error) throw new Error(error.message);
-      return new Response(JSON.stringify({ ok: true, withdrawal: data, payout: "pending_manual" }), { headers: { ...cors, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true, withdrawal: data, payout: "pending_manual" }), { headers: { ...cors, "Content-Type": "application/json" } }); */
     }
 
     const { data: wallet, error } = await db.from("peargram_wallets")
