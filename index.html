@@ -7242,6 +7242,7 @@ async function runOfficialBadgeAdmin(action){
   else if(action==="revoke")result=await window.skebobAdminRemoveBadge(nickname);
   else result=await window.skebobGetBadgeForNickname(nickname);
   status.textContent=action==="give"?"✓ Галочка выдана игроку "+result.nickname+" ("+result.color+").":action==="revoke"?"✓ Галочка снята у игрока "+result.nickname+".":result.nickname+": "+(result.color||"галочки нет");
+  if((action==="give"||action==="revoke")&&nickname===String(getNickname()).trim().toLowerCase()&&window.refreshMyPlayerBadge)await window.refreshMyPlayerBadge();
  }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
 }
 window.runOfficialBadgeAdmin=runOfficialBadgeAdmin;
