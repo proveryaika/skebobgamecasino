@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <title>SKEBOB CASINO</title>
-<script src="https://telegram.org/js/telegram-web-app.js?62"></script>
+
 <script>
 const BJ_SPECIAL_ACCOUNTS={
  "duck":{kind:"media",hash:"871f561409d7b1bc319bb3a421e321d6339eecfd3fdaba67c36414d30a382512"},
@@ -2219,10 +2219,7 @@ a:focus:not(:focus-visible),
   window.addEventListener("load",hideSplash,{once:true});
   setTimeout(hideSplash,8000);
  }
- try{
-  const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg){tg.ready();tg.expand();}
- }catch(e){console.warn("Telegram WebApp bootstrap:",e);}
+ /* No Telegram WebApp dependency. */
 })();
 </script>
 
@@ -2265,7 +2262,7 @@ window.prompt=(message,value)=>{void skebobDialog("prompt",message,value);return
 <button class="sk-menu-item" onclick="openPromoPage()"><img src="/skebobgamecasino/assets/games/assets/games/menu/02-promo-code.png" alt=""><span>Промокод</span></button>
 <button class="sk-menu-item" onclick="showPage('tasks')"><img src="/skebobgamecasino/assets/games/assets/games/menu/04-quests.png" alt=""><span>Задания</span></button>
 <button class="sk-menu-item" onclick="showPage('profile')"><img src="/skebobgamecasino/assets/games/assets/games/menu/07-profile.png" alt=""><span>Профиль</span></button>
-<button class="sk-menu-item" onclick="window.open('https://peargram.online/dalutov','_blank','noopener,noreferrer')"><img src="/skebobgamecasino/assets/games/assets/games/menu/08-media-partner.png" alt=""><span>Медиа партнёр</span></button>
+
 <div class="sk-side-crown">♛</div>
 </aside>
 <div class="sk-work">
@@ -2308,7 +2305,7 @@ SKEBOB <span>CASINO</span>
 <button onclick="showPage('profile')">👤 ПРОФИЛЬ</button>
 
 
-<button class="header-media-partner" type="button" onclick="window.open('https://peargram.online/dalutov','_blank','noopener,noreferrer')">📢 МЕДИА ПАРТНЁР</button>
+
 
 
 
@@ -6725,7 +6722,7 @@ updateSlotsControls();
 
 
 
-// Заставка управляется Telegram bootstrap и скрывается после загрузки игры.
+// Заставка скрывается после загрузки игры.
 
 
 
@@ -7327,8 +7324,7 @@ window.refreshLeaderboard=async function(){
   return false;
  }
 };
-/* Telegram Mini App viewport and fresh UI initialization */
-(function(){try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){console.warn("Telegram WebApp init:",e)}})();
+/* Standalone casino: no Telegram or PearGram runtime. */
 // Запуск авторизации выполняется после загрузки supabase-auth.js внизу страницы.
 </script>
 

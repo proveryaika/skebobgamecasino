@@ -1,8 +1,8 @@
 /* SKEBOB — Supabase accounts and cloud progress. Wallet is never uploaded by client. */
 (function(){
 "use strict";
-const URL="https://ycfxzesdzilywqqeevpz.supabase.co";
-const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljZnh6ZXNkemlseXdxcWVldnB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzMDk3OTUsImV4cCI6MjExMDg4NTc5NX0.SOPuogHEyJVku-C41lNnzrXB6meGxlD_QIgf-NrAfvA";
+const URL="https://gqglzfwveswpskbkyhte.supabase.co";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxZ2x6Znd2ZXN3cHNrYmt5aHRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjIwNTksImV4cCI6MjExMTg5ODA1OX0.Zctg3zdVVlMBnn5CQM5_czUnLFOkpIRvXTS6v7QX9KE";
 const AUTH=URL+"/functions/v1/skebob-auth", AK="skebobAccessToken", RK="skebobRefreshToken", UK="skebobAccount";
 let session=null,busy=false;
 async function call(mode,body,access){
