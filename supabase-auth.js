@@ -43,6 +43,9 @@ window.skebobPublishGlobalAnnouncement=async(message)=>adminAction("announce",{m
 window.skebobBanPlayer=async(nickname,months,days)=>adminAction("ban",{nickname,months,days});
 window.skebobFreezePlayer=async(nickname,months,days)=>adminAction("freeze",{nickname,months,days});
 window.skebobUnbanPlayer=async(nickname)=>adminAction("unban",{nickname});
+window.skebobGetBadgeForNickname=async(nickname)=>authCall("badge_get",{nickname});
+window.skebobAdminSetBadge=async(nickname,color)=>authCall("badge_set",{nickname,color});
+window.skebobAdminRemoveBadge=async(nickname)=>authCall("badge_remove",{nickname});
 window.skebobSetPlayerBadge=async(nickname,color)=>adminAction("badge_set",{nickname,color});
 window.skebobRemovePlayerBadge=async(nickname)=>{const d=await adminAction("badge_remove",{nickname});return d.player_nickname;};
 window.skebobResetPlayerProgress=async(nickname)=>adminAction("reset_progress",{nickname});
