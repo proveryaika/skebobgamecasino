@@ -121,8 +121,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   if(!nickname){status.textContent='Введи ник игрока.';return;}
   status.textContent='Обрабатываю запрос…';
   try{
-   if(action==='set'){const result=await window.skebobAdminSetBadge(nickname,selectedColor);status.textContent='✓ '+result.nickname+': галочка выдана ('+selectedColor+').';}
-   else if(action==='remove'){const result=await window.skebobAdminRemoveBadge(nickname);status.textContent='Галочка снята у '+result.nickname+'.';}
+   if(action==='set'){const result=await window.skebobAdminSetBadge(nickname,selectedColor);status.textContent='✓ '+result.nickname+': галочка выдана ('+selectedColor+').';if(nickname===currentNick().toLowerCase())await refreshOwnBadge();}
+   else if(action==='remove'){const result=await window.skebobAdminRemoveBadge(nickname);status.textContent='Галочка снята у '+result.nickname+'.';if(nickname===currentNick().toLowerCase())await refreshOwnBadge();}
    else {const result=await window.skebobGetBadgeForNickname(nickname);status.textContent=result.nickname+': '+(result.color||'галочки нет')+'.';}
   }catch(e){status.textContent=e.message||'Ошибка запроса.';}
  }
