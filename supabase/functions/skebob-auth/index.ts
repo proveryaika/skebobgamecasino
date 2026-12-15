@@ -75,6 +75,78 @@ Deno.serve(async (req: Request) => {
     const user = userData.user;
     if (userError || !user) return fail("Сессия недействительна.", 401);
 
+    if (mode === "badge_admin_check" || mode === "admin_status") {
+      const { data: actor, error: actorError } = await admin.from("player_profiles")
+        .select("username").eq("user_id", user.id).maybeSingle();
+      if (actorError) throw actorError;
+      const isOfficial = String(actor?.username || "").trim().toLowerCase() === "official";
+      return reply({ ok: true, is_official: isOfficial, is_admin: isOfficial });
+    }
+
+    if (mode === "presence_ping") {
+      const now = new Date().toISOString();
+      const { error } = await admin.from("player_presence")
+        .upsert({ user_id: user.id, last_seen_at: now }, { onConflict: "user_id" });
+      if (error) throw error;
+      return reply({ ok: true, last_seen_at: now });
+    }
+
+    if (mode === "admin_lookup" || mode === "admin_players") {
+      const { data: actor, error: actorError } = await admin.from("player_profiles")
+        .select("username").eq("user_id", user.id).maybeSingle();
+      if (actorError) throw actorError;
+      if (String(actor?.username || "").trim().toLowerCase() !== "official") return fail("Нет доступа к панели администратора.", 403);
+
+      const now = Date.now();
+      if (mode === "admin_lookup") {
+        const nickname = String(body.nickname || "").trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Введи корректный ник (3–20 символов).");
+        const { data: target, error: targetError } = await admin.from("player_profiles")
+          .select("user_id,username,created_at").eq("username_normalized", nickname).maybeSingle();
+        if (targetError) throw targetError;
+        if (!target) return fail("Аккаунт с таким ником не найден.", 404);
+        const [{ data: wallet, error: walletError }, { data: presence, error: presenceError }, { data: badge, error: badgeError }] = await Promise.all([
+          admin.from("player_wallets").select("balance").eq("user_id", target.user_id).maybeSingle(),
+          admin.from("player_presence").select("last_seen_at").eq("user_id", target.user_id).maybeSingle(),
+          admin.from("player_profile_badges").select("color").eq("user_id", target.user_id).maybeSingle(),
+        ]);
+        if (walletError) throw walletError;
+        if (presenceError) throw presenceError;
+        if (badgeError) throw badgeError;
+        const lastSeen = presence?.last_seen_at || null;
+        const isOnline = !!lastSeen && now - new Date(lastSeen).getTime() <= 90000;
+        return reply({ nickname: target.username, player_nickname: target.username,
+          balance: Number(wallet?.balance || 0), player_balance: Number(wallet?.balance || 0),
+          is_online: isOnline, last_seen_at: lastSeen, created_at: target.created_at,
+          badge_color: badge?.color || null });
+      }
+
+      const { data: profiles, error: profilesError } = await admin.from("player_profiles")
+        .select("user_id,username,created_at").order("created_at", { ascending: true });
+      if (profilesError) throw profilesError;
+      const ids = (profiles || []).map((p: { user_id: string }) => p.user_id);
+      if (!ids.length) return reply({ players: [] });
+      const [{ data: wallets, error: walletsError }, { data: presences, error: presencesError }, { data: badges, error: badgesError }] = await Promise.all([
+        admin.from("player_wallets").select("user_id,balance").in("user_id", ids),
+        admin.from("player_presence").select("user_id,last_seen_at").in("user_id", ids),
+        admin.from("player_profile_badges").select("user_id,color").in("user_id", ids),
+      ]);
+      if (walletsError) throw walletsError;
+      if (presencesError) throw presencesError;
+      if (badgesError) throw badgesError;
+      const walletMap = new Map((wallets || []).map((w: { user_id: string; balance: number }) => [w.user_id, Number(w.balance)]));
+      const presenceMap = new Map((presences || []).map((p: { user_id: string; last_seen_at: string }) => [p.user_id, p.last_seen_at]));
+      const badgeMap = new Map((badges || []).map((b: { user_id: string; color: string }) => [b.user_id, b.color]));
+      const players = (profiles || []).map((p: { user_id: string; username: string; created_at: string }) => {
+        const lastSeen = presenceMap.get(p.user_id) || null;
+        return { nickname: p.username, player_nickname: p.username,
+          balance: walletMap.get(p.user_id) || 0, player_balance: walletMap.get(p.user_id) || 0,
+          is_online: !!lastSeen && now - new Date(lastSeen).getTime() <= 90000,
+          last_seen_at: lastSeen, created_at: p.created_at, badge_color: badgeMap.get(p.user_id) || null };
+      });
+      return reply({ players });
+    }
+
     if (mode === "badge_get") {
       const nickname = String(body.nickname || user.user_metadata?.username || "").trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Некорректный ник.");
@@ -90,8 +162,9 @@ Deno.serve(async (req: Request) => {
 
     if (mode === "badge_set" || mode === "badge_remove") {
       const { data: actor, error: actorError } = await admin.from("player_profiles")
-        .select("username").eq("user_id", user.id).single();
+        .select("username").eq("user_id", user.id).maybeSingle();
       if (actorError) throw actorError;
+      if (!actor) return fail("Профиль администратора не найден.", 403);
       if (String(actor.username).toLowerCase() !== "official") return fail("Нет доступа к панели администратора.", 403);
       const nickname = String(body.nickname || "").trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Некорректный ник.");
