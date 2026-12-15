@@ -98,13 +98,10 @@ window.skebobShowPendingGlobalAnnouncements=async()=>{const d=await adminAction(
 window.skebobShowPendingNotifications=async()=>{const d=await adminAction("pending");for(const item of d.notifications||[]){await adminAction("mark_pending_read",{kind:"notification",id:item.id});if(typeof showPlayerNotification==="function")await showPlayerNotification(item.message);}return true;};
 window.skebobTrackGameLaunch=async(gameId)=>{try{await adminAction("track_launch",{game_id:gameId});return true;}catch(e){console.warn("Game launch tracking:",e);return false;}};
 window.skebobPlayUpgrade=async function(bet,multiplier){
- const access=token();if(!access)throw new Error("Сначала войди в аккаунт.");
- const roundId=crypto.randomUUID();
- const response=await fetch(URL+"/functions/v1/casino-api/play-upgrade",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+access},body:JSON.stringify({bet,multiplier,roundId})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||"Не удалось завершить раунд.");
- const round=data.round;if(!round)throw new Error("Сервер вернул пустой результат.");
- return {won:!!round.won,payout:Number(round.payout_stars)||0,balance:Number(round.balance_stars)||0,chance:Number(round.chance_percent)||0,roundId:round.round_id};
+ const data=await authCall("play_upgrade",{bet,multiplier});
+ const round=data.round;
+ if(!round)throw new Error("Сервер вернул пустой результат.");
+ return {won:!!round.won,payout:Number(round.payout)||0,balance:Number(round.balance)||0,chance:Number(round.chance)||0,roundId:round.round_id};
 };
 window.skebobQueueSave=async function(){if(!token()||typeof state==="undefined"||!state)return;const safe={...state};delete safe.balance;delete safe.balance_stars;delete safe.wallet;try{await authCall("save",{save:safe});}catch(e){console.warn("Cloud save:",e);}};
 window.skebobChangeNickname=async function(){throw new Error("Смена username пока не подключена.");};
