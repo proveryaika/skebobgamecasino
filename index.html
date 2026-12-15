@@ -966,6 +966,7 @@ line-height:1.6;
 .plinko-last{background:var(--panel);border:1px solid var(--border2);border-radius:12px;text-align:center;padding:13px;margin:12px 0;color:var(--muted);font-size:13px;min-height:46px}
 .plinko-info{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 2px}
 @media(max-width:390px){.plinko-board{height:300px}.plinko-peg{width:6px;height:6px}.plinko-slot{padding:7px 0;font-size:8px}}
+.no-copy-nick,#profileNickname,#shownNick{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;cursor:default}
 .skebob-verified{display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--verified-color,#258cf4);color:#fff;font-size:13px;line-height:1;box-shadow:0 0 0 2px #ffffff20;cursor:default}.skebob-verified.verified-gold{--verified-color:#e0aa20}.skebob-verified.verified-green{--verified-color:#20a568}.skebob-verified.verified-blue{--verified-color:#258cf4}.skebob-verified.verified-black{--verified-color:#111;box-shadow:0 0 0 2px #777}.skebob-verified.verified-yellow{--verified-color:#e0aa20}.verified-choice-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.verified-choice{flex:1;min-width:90px}.verified-choice.active{outline:2px solid var(--accent);outline-offset:2px}.skebob-verified:hover{background:var(--verified-color,#258cf4);transform:none}
 .special-account-badge{display:inline-grid;place-items:center;vertical-align:middle;width:19px;height:19px;margin-left:6px;padding:0;border:0;border-radius:50%;color:#fff;font-size:13px;line-height:1;cursor:pointer}.special-account-badge.media{background:#20b76b;box-shadow:0 0 0 2px #20b76b30}.special-account-badge.vip{background:#d7a51b;box-shadow:0 0 0 2px #d7a51b30}.special-account-controls{margin-top:12px;padding:12px;border:1px solid var(--border2);border-radius:14px;background:var(--panel2)}.special-account-controls button{margin-top:8px}
 /* SLOTS */
@@ -2958,6 +2959,16 @@ class="hidden"
 <b>Забрать галочку по нику</b>
 <input id="officialBadgeRevokeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока, у которого забрать галочку" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <button type="button" class="secondary" id="officialBadgeRevoke" onclick="window.runOfficialBadgeAdmin('revoke')" style="margin-top:10px;width:100%">✖ ЗАБРАТЬ ГАЛОЧКУ</button>
+</div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid #d5a83d">
+<b>⭐ Управление звёздами по нику</b>
+<input id="officialStarsTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<input id="officialStarsAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Количество звёзд" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<button type="button" class="goldbtn" style="flex:1" onclick="window.runOfficialStarsAdmin('add')">➕ ВЫДАТЬ ЗВЁЗДЫ</button>
+<button type="button" class="secondary" style="flex:1" onclick="window.runOfficialStarsAdmin('remove')">➖ ЗАБРАТЬ ЗВЁЗДЫ</button>
+</div>
+<div id="officialStarsStatus" class="small" role="status" aria-live="polite" style="margin-top:9px"></div>
 </div>
 <div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
 </div>
@@ -7190,11 +7201,21 @@ function updateNicknameUI(){
  const logoutButton=document.getElementById("test7273LogoutButton");
  if(logoutButton)logoutButton.style.display=nick.trim().toLowerCase()==="test7273"?"inline-block":"none";
  const p=document.getElementById("profileNickname");
- if(p)p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");
+ if(p){p.classList.add("no-copy-nick");p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");}
  const adminPanel=document.getElementById("officialBadgeAdminPanel");
  if(adminPanel)adminPanel.style.display=nick.trim().toLowerCase()==="official"?"block":"none";
  renderSpecialAccountControls();
+ if(typeof window.refreshMyPlayerBadge==="function")window.refreshMyPlayerBadge();
 }
+(function(){
+ const selector="#profileNickname,#shownNick,.player-nickname,.nickname,.leaderboard-nickname,[data-nickname]";
+ function mark(root){if(!root)return;if(root.nodeType===1&&root.matches?.(selector))root.classList.add("no-copy-nick");root.querySelectorAll?.(selector).forEach(el=>el.classList.add("no-copy-nick"));}
+ document.addEventListener("DOMContentLoaded",()=>mark(document),{once:true});
+ mark(document);
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)mark(node);}))).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("copy",event=>{const selection=window.getSelection();if(selection?.anchorNode?.parentElement?.closest(selector))event.preventDefault();});
+ document.addEventListener("contextmenu",event=>{if(event.target?.closest?.(selector))event.preventDefault();});
+})();
 window.officialBadgeSelectedColor="blue";
 async function verifyOfficialBadgeAdmin(){
  const panel=document.getElementById("officialBadgeAdminPanel");
@@ -7224,6 +7245,19 @@ async function runOfficialBadgeAdmin(action){
  }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
 }
 window.runOfficialBadgeAdmin=runOfficialBadgeAdmin;
+window.runOfficialStarsAdmin=async function(direction){
+ const nickname=(document.getElementById("officialStarsTarget")?.value||"").trim().toLowerCase();
+ const amount=Number(document.getElementById("officialStarsAmount")?.value);
+ const status=document.getElementById("officialStarsStatus");
+ if(!/^[a-z0-9_]{3,20}$/.test(nickname)){status.textContent="Введи корректный ник (3–20 символов).";return;}
+ if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){status.textContent="Введи целое число от 1 до 1 000 000 000.";return;}
+ status.textContent="Обрабатываю запрос…";
+ try{
+  const result=await window.skebobOfficialAdjustStars(nickname,amount,direction);
+  status.textContent=(direction==="add"?"✓ Выдано ":"✓ Забрано ")+amount.toLocaleString("ru-RU")+" ⭐ у "+result.nickname+". Новый баланс: "+Number(result.new_balance).toLocaleString("ru-RU")+" ⭐.";
+  if(String(window.getNickname?window.getNickname():"").trim().toLowerCase()===nickname&&window.skebobRefreshWallet)await window.skebobRefreshWallet();
+ }catch(error){status.textContent="Ошибка: "+(error?.message||"не удалось изменить баланс");}
+};
 window.addEventListener("skebob-auth-ready",async()=>{await verifyOfficialBadgeAdmin();if(window.refreshMyPlayerBadge)await window.refreshMyPlayerBadge();});
 
 window.refreshMyPlayerBadge=async function(){
