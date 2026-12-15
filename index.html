@@ -7532,5 +7532,69 @@ window.refreshLeaderboard=async function(){
 
 <!-- Покупки отключены: звёзды — только виртуальная игровая валюта. -->
 
+<script>
+(function(){
+ const btnCss="padding:9px 12px;border:1px solid #754ca0;border-radius:10px;background:#28133d;color:#fff;cursor:pointer;font-weight:700";
+ function node(tag,txt,css){const n=document.createElement(tag);n.textContent=txt;if(css)n.style.cssText=css;return n;}
+ function overlay(id,title){
+  document.getElementById(id)?.remove();
+  const o=document.createElement("div");o.id=id;o.style.cssText="position:fixed;inset:0;z-index:33000;background:rgba(5,2,12,.88);display:flex;align-items:center;justify-content:center;padding:12px";
+  const p=document.createElement("div");p.style.cssText="width:min(900px,100%);height:min(760px,92dvh);display:flex;flex-direction:column;overflow:hidden;background:#160b22;color:#fff;border:1px solid #8155ac;border-radius:18px;box-shadow:0 20px 70px #000";
+  const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #49315d";
+  head.append(node("b",title,"font-size:18px;color:#e5c4ff"));
+  const close=node("button","✕",btnCss);close.onclick=()=>o.remove();head.append(close);p.append(head);o.append(p);
+  o.addEventListener("click",e=>{if(e.target===o)o.remove();});document.body.append(o);return p;
+ }
+ function bubble(box,m){
+  const own=m.sender_role==="player",b=document.createElement("div");
+  b.style.cssText="max-width:85%;align-self:"+(own?"flex-end":"flex-start")+";padding:10px 12px;border-radius:13px;background:"+(own?"#49306b":"#282039")+";border:1px solid "+(own?"#8058a8":"#514263")+";white-space:pre-wrap;overflow-wrap:anywhere";
+  b.append(node("div",(m.sender_username||"")+" · "+new Date(m.created_at).toLocaleString("ru-RU"),"font-size:10px;color:#c5afd7;margin-bottom:5px"),node("div",m.message,"font-size:14px;line-height:1.45"));box.append(b);
+ }
+ window.openPlayerSupport=async function(){
+  const p=overlay("playerSupportModal","💬 Поддержка");
+  const controls=document.createElement("div");controls.style.cssText="display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #49315d";
+  const newBtn=node("button","＋ Новое обращение",btnCss),info=node("span","","align-self:center;color:#cbb6dc;font-size:12px");controls.append(newBtn,info);
+  const tabs=document.createElement("div");tabs.style.cssText="display:flex;gap:7px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid #49315d";
+  const status=node("div","Загружаем переписку…","padding:8px 14px;color:#cbb6dc;font-size:12px");
+  const chat=document.createElement("div");chat.style.cssText="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:14px;overscroll-behavior:contain";
+  const composer=document.createElement("div");composer.style.cssText="display:flex;gap:8px;padding:12px;border-top:1px solid #49315d";
+  const input=document.createElement("textarea");input.rows=2;input.maxLength=2000;input.placeholder="Напиши сообщение…";input.style.cssText="flex:1;min-width:0;resize:vertical;max-height:110px;padding:11px;border:1px solid #654581;border-radius:10px;background:#0f0718;color:#fff;font:inherit";
+  const send=node("button","Отправить",btnCss);send.type="button";send.style.cssText+=";background:linear-gradient(135deg,#7542b1,#48226e)";
+  composer.append(input,send);p.append(controls,tabs,status,chat,composer);
+  let data={tickets:[],messages:[]},selected="",newMode=false;
+  function render(){
+   tabs.replaceChildren();chat.replaceChildren();
+   data.tickets.forEach(t=>{const b=node("button",new Date(t.created_at).toLocaleDateString("ru-RU")+" · "+t.status,btnCss);b.style.cssText+=t.id===selected?";border-color:#d6a5ff;background:#563579":"";b.onclick=()=>{selected=t.id;newMode=false;render();};tabs.append(b);});
+   const msgs=data.messages.filter(m=>m.ticket_id===selected);
+   if(newMode)chat.append(node("div","Новое обращение. Опиши проблему, и сообщение попадёт в поддержку.","color:#cbb6dc;text-align:center;margin:auto"));
+   else if(!selected)chat.append(node("div","Пока нет обращений. Нажми «Новое обращение», чтобы написать нам.","color:#cbb6dc;text-align:center;margin:auto"));
+   else if(!msgs.length)chat.append(node("div","Сообщений пока нет.","color:#cbb6dc;text-align:center;margin:auto"));
+   else msgs.forEach(m=>bubble(chat,m));
+   if(!newMode&&selected){const t=data.tickets.find(x=>x.id===selected);if(t){const lp=new Date(t.last_player_message_at||t.created_at).getTime(),ls=t.last_staff_reply_at?new Date(t.last_staff_reply_at).getTime():0;info.textContent=ls>=lp?"Поддержка ответила — можешь написать снова.":(Date.now()-lp>=86400000?"Можно создать новое обращение.":"Новое сообщение доступно через "+Math.max(1,Math.ceil((86400000-(Date.now()-lp))/3600000))+" ч.");}}
+   chat.scrollTop=chat.scrollHeight;
+  }
+  async function load(){try{data=await window.skebobSupportGet();if(!selected&&data.tickets.length)selected=data.tickets[0].id;status.textContent="История хранится в аккаунте и не пропадёт после выхода.";render();}catch(e){status.textContent="Ошибка загрузки: "+e.message;}}
+  newBtn.onclick=()=>{selected="";newMode=true;render();input.focus();};
+  send.onclick=async()=>{const message=input.value.trim();if(!message)return;send.disabled=true;send.textContent="Отправка…";try{const result=await window.skebobSupportSend(message,newMode?"":selected);input.value="";selected=result.ticket_id||selected;newMode=false;await load();}catch(e){status.textContent="Не отправлено: "+e.message;}finally{send.disabled=false;send.textContent="Отправить";}};
+  await load();
+ };
+ window.openOfficialSupport=async function(){
+  const p=overlay("officialSupportModal","🛠 Обращения игроков");
+  const body=document.createElement("div");body.style.cssText="display:flex;flex:1;min-height:0";
+  const list=document.createElement("div");list.style.cssText="width:min(270px,38%);overflow-y:auto;border-right:1px solid #49315d;padding:8px;display:flex;flex-direction:column;gap:7px";
+  const right=document.createElement("div");right.style.cssText="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column";
+  const status=node("div","Загружаем обращения…","padding:12px;color:#cbb6dc;font-size:12px");
+  const chat=document.createElement("div");chat.style.cssText="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:12px;overscroll-behavior:contain";
+  const composer=document.createElement("div");composer.style.cssText="display:flex;gap:8px;padding:10px;border-top:1px solid #49315d";
+  const input=document.createElement("textarea");input.rows=2;input.maxLength=2000;input.placeholder="Ответ игроку…";input.style.cssText="flex:1;min-width:0;resize:vertical;padding:10px;border:1px solid #654581;border-radius:10px;background:#0f0718;color:#fff;font:inherit";
+  const send=node("button","Ответить",btnCss);send.type="button";composer.append(input,send);right.append(status,chat,composer);body.append(list,right);p.append(body);
+  let tickets=[],selected="";
+  async function openTicket(id){selected=id;const t=tickets.find(x=>x.id===id);status.textContent=t?"Обращение от "+t.player_username+" · "+new Date(t.created_at).toLocaleString("ru-RU"):"";chat.replaceChildren();try{const d=await window.skebobAdminSupportMessages(id);d.messages.forEach(m=>bubble(chat,m));chat.scrollTop=chat.scrollHeight;list.querySelectorAll("button").forEach(b=>b.style.borderColor=b.dataset.id===id?"#d6a5ff":"#754ca0");}catch(e){status.textContent="Ошибка: "+e.message;}}
+  async function refresh(){try{const d=await window.skebobAdminSupportList();tickets=d.tickets||[];list.replaceChildren();if(!tickets.length)list.append(node("div","Обращений пока нет.","color:#cbb6dc;padding:10px"));tickets.forEach(t=>{const b=node("button",t.player_username+"\n"+new Date(t.created_at).toLocaleString("ru-RU"),btnCss+";text-align:left;white-space:pre-line");b.dataset.id=t.id;b.onclick=()=>openTicket(t.id);list.append(b);});status.textContent="Всего обращений: "+tickets.length;if(!selected&&tickets.length)await openTicket(tickets[0].id);else if(selected&&tickets.some(t=>t.id===selected))await openTicket(selected);}catch(e){status.textContent="Ошибка: "+e.message;}}
+  send.onclick=async()=>{const message=input.value.trim();if(!message||!selected)return;send.disabled=true;try{await window.skebobAdminSupportReply(selected,message);input.value="";await openTicket(selected);status.textContent="Ответ отправлен игроку.";}catch(e){status.textContent="Ошибка отправки: "+e.message;}finally{send.disabled=false;}};
+  await refresh();
+ };
+})();
+</script>
 </body>
     </html>
