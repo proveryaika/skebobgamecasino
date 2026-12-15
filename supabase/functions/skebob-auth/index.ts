@@ -38,7 +38,8 @@ Deno.serve(async (req: Request) => {
       if (lookupError) throw lookupError;
 
       if (mode === "signup" && existing) return fail("Этот username уже занят.");
-      if (mode === "login" && !existing) {
+      // Create new accounts from either the login or registration tab.
+      if (!existing) {
         const { error: createError } = await admin.auth.admin.createUser({
           email: pseudoEmail(username),
           password,
