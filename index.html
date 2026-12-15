@@ -2942,7 +2942,7 @@ class="hidden"
 >
 
 <h2>👤 ПРОФИЛЬ</h2>
-<div class="panel profile-identity-card"><div class="profile-banner" id="profileBanner" aria-hidden="true"></div><div class="small">ТВОЙ NICKNAME</div><span id="profileCustomAvatar" class="profile-custom-avatar" aria-hidden="true"></span><strong id="profileNickname" style="display:block;font-size:22px;margin:8px 0 12px">Player</strong><button class="secondary" onclick="changeNickname()">✏️ ИЗМЕНИТЬ NICKNAME</button></div>
+<div class="panel profile-identity-card"><div class="profile-banner" id="profileBanner" aria-hidden="true"></div><div class="small">ТВОЙ NICKNAME</div><span id="profileCustomAvatar" class="profile-custom-avatar" aria-hidden="true"></span><strong id="profileNickname" style="display:block;font-size:22px;margin:8px 0 12px">Player</strong><button class="secondary" onclick="changeNickname()">✏️ ИЗМЕНИТЬ NICKNAME</button><button id="test7273LogoutButton" type="button" class="secondary" style="display:none;margin-top:10px;border-color:#e34b55;color:#ff8585" onclick="window.skebobLogout()">↪ ВЫЙТИ ИЗ ПРОФИЛЯ</button></div>
 <div id="specialAccountControls"></div>
 
 <div class="profile-hero">
@@ -7170,6 +7170,8 @@ function persistNickname(nick){
 }
 function updateNicknameUI(){
  const nick=getNickname();
+ const logoutButton=document.getElementById("test7273LogoutButton");
+ if(logoutButton)logoutButton.style.display=nick.trim().toLowerCase()==="test7273"?"inline-block":"none";
  const p=document.getElementById("profileNickname");
  if(p)p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");
  renderSpecialAccountControls();
@@ -7330,7 +7332,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=gerna-live-20261215-1"></script>
+<script src="./supabase-auth.js?v=test7273-logout-20261215-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
