@@ -2977,14 +2977,14 @@ class="hidden"
 <input id="adminBanNickname" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px">
 <input id="adminBanDays" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="На сколько дней (1–3650)" style="width:100%">
 <input id="adminBanReason" type="text" minlength="3" maxlength="240" autocomplete="off" placeholder="Причина блокировки (3–240 символов)" style="width:100%">
-<button type="button" class="secondary" id="adminBanSubmit" onclick="window.skebobAdminBanByNickname()" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">⛔ ЗАБЛОКИРОВАТЬ</button>
+<button type="button" class="secondary" id="adminBanSubmit" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">⛔ ЗАБЛОКИРОВАТЬ</button>
 <div id="adminBanStatus" class="small" role="status" style="margin-top:8px"></div>
 </div>
 <div class="panel" style="margin-top:14px;padding:12px;border:1px solid #e34b55">
 <b>🗑️ Удалить аккаунт по нику</b>
 <input id="adminDeleteNickname" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px">
 <input id="adminDeleteReason" type="text" minlength="3" maxlength="240" autocomplete="off" placeholder="Причина удаления (3–240 символов)" style="width:100%">
-<button type="button" class="secondary" id="adminDeleteSubmit" onclick="window.skebobAdminDeleteByNickname()" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">🗑️ УДАЛИТЬ АККАУНТ</button>
+<button type="button" class="secondary" id="adminDeleteSubmit" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">🗑️ УДАЛИТЬ АККАУНТ</button>
 <div id="adminDeleteStatus" class="small" role="status" style="margin-top:8px"></div>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
@@ -7516,7 +7516,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=admin-nickname-ban-delete-20261215-1"></script>
+<script src="./supabase-auth.js?v=admin-click-delegation-20261215-2"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
