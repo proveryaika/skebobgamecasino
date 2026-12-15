@@ -18,21 +18,12 @@ function mount(){
  const status=el("div","line-height:1.45","Проверяем аккаунт…");
  const balance=el("div","font-size:20px;font-weight:900;margin:8px 0","— ⭐");
  const info=el("div","opacity:.75;font-size:11px;line-height:1.4","Здесь отображается только подтверждённый серверный баланс.");
- const btn=el("button","width:100%;margin-top:10px;padding:9px;border:0;border-radius:9px;background:#d6aa4d;color:#17120a;font-weight:800;opacity:.5","Вывод от 2500 ⭐");
- btn.disabled=true;
- panel.append(heading,status,balance,info,btn);document.body.append(panel);
+ panel.append(heading,status,balance,info);document.body.append(panel);
  call("me").then(d=>{
   status.textContent=d.user.first_name?("Аккаунт: "+d.user.first_name):("Telegram ID: "+d.user.id);
   balance.textContent=Number(d.wallet.available_stars||0).toLocaleString("ru-RU")+" ⭐";
-  info.textContent="В резерве: "+Number(d.wallet.reserved_stars||0).toLocaleString("ru-RU")+" ⭐. Вывод пока оформляется как заявка, автоматическое зачисление не подключено.";
-  btn.style.opacity="1";btn.disabled=false;
-  btn.onclick=async()=>{
-   const value=Number(prompt("Сумма вывода в ⭐ (минимум 2500):","2500"));
-   if(!Number.isSafeInteger(value)||value<2500)return;
-   btn.disabled=true;btn.textContent="Отправляем заявку…";
-   try{const result=await call("withdraw",value);status.textContent="Заявка создана: "+result.withdrawal.id;btn.textContent="Заявка принята";}
-   catch(e){status.textContent=e.message;btn.textContent="Вывод от 2500 ⭐";btn.disabled=false;}
-  };
+  info.textContent="В резерве: "+Number(d.wallet.reserved_stars||0).toLocaleString("ru-RU")+" ⭐. Вывод временно отключён: сначала нужно подтвердить API PearGram и способ реальной выплаты.";
+  info.textContent += " Заявки на вывод временно отключены до подтверждения официального PearGram API.";
  }).catch(e=>{status.textContent="PearGram: "+e.message;balance.textContent="— ⭐";info.textContent="Проверь настройки серверной функции и Telegram bot token.";});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
