@@ -63,7 +63,7 @@ async function adminAction(action,body={}){
  if(action==="history")return authCall("admin_wallet_history",{nickname:body.nickname||""});
  if(action==="maintenance")return authCall("admin_set_maintenance",{enabled:body.enabled===true});
  if(action==="ban")return authCall("admin_set_ban",{nickname:body.nickname,banned:body.banned===undefined?true:body.banned===true,reason:body.reason,months:body.months,days:body.days});
- if(action==="delete_player")return authCall("admin_delete_player",{nickname:body.nickname});
+ if(action==="delete_player")return authCall("admin_delete_player",{nickname:body.nickname,reason:body.reason});
  if(action==="freeze")return authCall("admin_freeze",{nickname:body.nickname,months:body.months,days:body.days});
  if(action==="unban")return authCall("admin_unban",{nickname:body.nickname});
  if(action==="reset_progress")return authCall("admin_reset_progress",{nickname:body.nickname});
@@ -90,7 +90,7 @@ window.skebobGetAdminStats=async()=>adminAction("stats");
 window.skebobGetWalletHistory=async(nickname,before)=>authCall("admin_wallet_history",{nickname:nickname||"",before:before||null});
 window.skebobSetMaintenance=async(enabled)=>adminAction("maintenance",{enabled});
 window.skebobSetPlayerBan=async(nickname,banned,reason)=>adminAction("ban",{nickname,banned,reason});
-window.skebobDeletePlayer=async(nickname)=>adminAction("delete_player",{nickname});
+window.skebobDeletePlayer=async(nickname,reason)=>adminAction("delete_player",{nickname,reason:reason||"Удаление через админ-панель"});
 window.skebobSendPlayerNotification=async(nickname,message)=>adminAction("notify",{nickname,message});
 window.skebobPublishGlobalAnnouncement=async(message)=>adminAction("announce",{message});
 window.skebobBanPlayer=async(nickname,months,days)=>adminAction("ban",{nickname,months,days});
