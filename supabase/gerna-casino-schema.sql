@@ -49,3 +49,5 @@ revoke all on public.player_profiles, public.player_wallets from anon, authentic
 grant select on public.player_profiles, public.player_wallets to authenticated;
 revoke all on public.player_saves from anon, authenticated;
 grant select, insert, update on public.player_saves to authenticated;
+
+revoke all on function public.handle_new_casino_user() from public, anon, authenticated;
