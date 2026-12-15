@@ -2970,6 +2970,10 @@ class="hidden"
 </div>
 <div id="officialStarsStatus" class="small" role="status" aria-live="polite" style="margin-top:9px"></div>
 </div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<button type="button" class="goldbtn" onclick="openPlayerAccountsModal()">👥 Все аккаунты</button>
+<button type="button" class="secondary" onclick="openProfileLookupModal()">🔎 Проверка по нику</button>
+</div>
 <div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
 </div>
 
@@ -7114,9 +7118,13 @@ function openPlayerAccountsModal(){
     const row=document.createElement("div");
     row.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 7px;border-bottom:1px solid var(--border2);font-size:13px;overflow-wrap:anywhere";
     const number=document.createElement("span");number.textContent=(index+1)+".";number.style.cssText="color:var(--muted);min-width:24px";
-    const name=document.createElement("span");name.className="player-nickname no-copy-nick";name.textContent=player.nickname||"Игрок";name.style.cssText="font-weight:600;flex:1";
-    const status=document.createElement("span");status.textContent="АККАУНТ";status.style.cssText="font-size:10px;color:var(--muted)";
-    row.append(number,name,status);list.appendChild(row);
+    const info=document.createElement("div");info.style.cssText="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0";
+    const name=document.createElement("span");name.className="player-nickname no-copy-nick";name.textContent=player.nickname||"Игрок";name.style.cssText="font-weight:700;overflow-wrap:anywhere";
+    const detail=document.createElement("span");detail.style.cssText="font-size:11px;color:var(--muted)";detail.textContent=Number(player.balance||0).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ⭐ · "+(player.is_online?"🟢 Сейчас в сети":"🔴 Не в сети");
+    if(player.badge_color){const mark=document.createElement("span");mark.textContent=" ✓";mark.style.color="#4b9cff";name.appendChild(mark);}
+    info.append(name,detail);
+    const status=document.createElement("span");status.textContent=player.is_online?"В СЕТИ":"ОФЛАЙН";status.style.cssText="font-size:10px;font-weight:800;color:"+(player.is_online?"#65d995":"var(--muted)");
+    row.append(number,info,status);list.appendChild(row);
    });
   }catch(e){count.textContent="Не удалось загрузить список";list.textContent="";error.textContent=e?.message||"Ошибка загрузки аккаунтов.";}
   finally{refresh.disabled=false;refresh.textContent="↻ ОБНОВИТЬ";}
@@ -7263,13 +7271,14 @@ window.addEventListener("skebob-auth-ready",async()=>{await verifyOfficialBadgeA
 
 window.refreshMyPlayerBadge=async function(){
  try{
-  const result=await window.skebobGetBadgeForNickname(getNickname());
+  const result=await window.skebobGetBadgeForNickname();
   const colors={blue:"verified-blue",green:"verified-green",yellow:"verified-yellow",black:"verified-black"};
   const colorClass=colors[result.color]||"";
   window.currentPlayerBadgeHtml=result.color?' <span class="skebob-verified '+colorClass+'" title="Подтверждённый аккаунт" aria-label="Подтверждённый аккаунт"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M4 10.5 8 14l8-8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
   const p=document.getElementById("profileNickname");
   if(p)p.innerHTML=bjEscape(getNickname())+bjOfficialBadge(getNickname())+bjSpecialAccountBadge(getNickname())+(window.currentPlayerBadgeHtml||"");
- }catch(error){console.warn("Player badge load:",error);}
+  return result;
+ }catch(error){console.warn("Player badge load:",error);return null;}
 };
 async function initNickname(){
  let nick=storageGet(NICKNAME_KEY);
