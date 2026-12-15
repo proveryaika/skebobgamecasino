@@ -51,3 +51,13 @@ revoke all on public.player_saves from anon, authenticated;
 grant select, insert, update on public.player_saves to authenticated;
 
 revoke all on function public.handle_new_casino_user() from public, anon, authenticated;
+
+
+-- Server-managed verification badges. Writes are performed only by skebob-auth after checking username=official.
+create table if not exists public.player_profile_badges (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  color text not null check (color in ('blue','green','yellow','black')),
+  updated_at timestamptz not null default now()
+);
+alter table public.player_profile_badges enable row level security;
+revoke all on public.player_profile_badges from anon, authenticated;
