@@ -30,8 +30,25 @@ async function bootstrap(){
  if(typeof state!=="undefined"&&state){const balance=Math.max(0,Number(d.balance)||0);if(d.save&&typeof d.save==="object"){const safe={...d.save};delete safe.balance;delete safe.balance_stars;delete safe.wallet;Object.assign(state,safe);}state.balance=balance;if(typeof render==="function")render();}
  const username=d.username||window.skebobAccount?.user_metadata?.username||"Player";localStorage.setItem("skebobNickname",username);if(typeof updateNicknameUI==="function")updateNicknameUI();return d;
 }
-window.initSupabaseAuth=async function(){if(!token()&&!(await refresh())){showAuth();return;}try{await bootstrap();await refreshAdminStatus();window.dispatchEvent(new CustomEvent("skebob-auth-ready"));}catch(e){console.error("SKEBOB auth:",e);showAuth();}};
-async function adminAction(action,body={}){const send=()=>fetch(URL+"/functions/v1/casino-api/admin",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+token()},body:JSON.stringify({action,...body})});let response=await send();if(response.status===401&&await refresh())response=await send();const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Административный запрос не выполнен.");return data;}
+window.initSupabaseAuth=async function(){
+ if(!token()&&!(await refresh())){showAuth();return;}
+ try{
+  await bootstrap();
+  await refreshAdminStatus();
+  const ping=()=>{if(document.visibilityState!=="hidden")authCall("presence_ping",{}).catch(error=>console.warn("Presence update:",error));};
+  ping();
+  if(!window.skebobPresenceTimer)window.skebobPresenceTimer=setInterval(ping,30000);
+  document.addEventListener("visibilitychange",ping);
+  window.dispatchEvent(new CustomEvent("skebob-auth-ready"));
+ }catch(e){console.error("SKEBOB auth:",e);showAuth();}
+};
+async function adminAction(action,body={}){
+ if(action==="admin_status")return authCall("badge_admin_check",{});
+ if(action==="players"){const d=await authCall("admin_players",{});return {players:d.players||[]};}
+ if(action==="lookup")return authCall("admin_lookup",{nickname:body.nickname});
+ if(action==="grant_stars"){const d=await authCall("stars_adjust",{nickname:body.nickname,amount:body.amount,direction:"add"});return {player_nickname:d.nickname,new_balance:d.new_balance};}
+ throw new Error("Эта административная функция пока не подключена к серверу.");
+}
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();return window.skebobIsAdmin;}
 async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refreshMyPlayerBadge==="function")await window.refreshMyPlayerBadge();try{await window.skebobShowPendingGlobalAnnouncements();await window.skebobShowPendingNotifications();}catch(e){console.warn("Pending messages:",e);}}
 
