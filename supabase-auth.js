@@ -30,9 +30,21 @@ async function bootstrap(){
  if(typeof state!=="undefined"&&state){const balance=Math.max(0,Number(d.balance)||0);if(d.save&&typeof d.save==="object"){const safe={...d.save};delete safe.balance;delete safe.balance_stars;delete safe.wallet;Object.assign(state,safe);}state.balance=balance;if(typeof render==="function")render();}
  const username=d.username||window.skebobAccount?.user_metadata?.username||"Player";localStorage.setItem("skebobNickname",username);if(typeof updateNicknameUI==="function")updateNicknameUI();return d;
 }
+function showSiteAccessBlock(message){
+ let o=document.getElementById("skebobSiteAccessBlock");if(o)return;
+ o=document.createElement("div");o.id="skebobSiteAccessBlock";
+ o.style.cssText="position:fixed;inset:0;z-index:60000;background:rgba(4,5,12,.98);display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;color:#fff;font-family:Arial,sans-serif";
+ o.innerHTML='<section style="max-width:420px;padding:28px;border:1px solid #d5a83d;border-radius:20px;background:#191a20"><div style="font-size:42px">🛠️</div><h2 style="color:#f4c75e">ТЕХНИЧЕСКОЕ ОБСЛУЖИВАНИЕ</h2><p style="line-height:1.6;color:#ddd"></p><button id="skebobAccessReload" style="padding:12px 20px;border:0;border-radius:10px;background:#f4c75e;font-weight:900">ПРОВЕРИТЬ СНОВА</button></section>';
+ o.querySelector("p").textContent=message;
+ o.querySelector("#skebobAccessReload").onclick=()=>location.reload();
+ document.body.appendChild(o);
+}
 window.initSupabaseAuth=async function(){
  if(!token()&&!(await refresh())){showAuth();return;}
  try{
+  const access=await authCall("maintenance_status",{});
+  if(access.is_banned){showSiteAccessBlock("Твой аккаунт заблокирован. Причина: "+(access.ban_reason||"не указана"));return;}
+  if(access.maintenance_mode&&!access.is_official){showSiteAccessBlock("Сайт временно доступен только владельцу. Попробуй зайти позже.");return;}
   await bootstrap();
   await refreshAdminStatus();
   const ping=()=>{if(document.visibilityState!=="hidden")authCall("presence_ping",{}).catch(error=>console.warn("Presence update:",error));};
@@ -44,9 +56,14 @@ window.initSupabaseAuth=async function(){
 };
 async function adminAction(action,body={}){
  if(action==="admin_status")return authCall("badge_admin_check",{});
- if(action==="players"){const d=await authCall("admin_players",{});return {players:d.players||[]};}
+ if(action==="players")return authCall("admin_players",{});
  if(action==="lookup")return authCall("admin_lookup",{nickname:body.nickname});
- if(action==="grant_stars"){const d=await authCall("stars_adjust",{nickname:body.nickname,amount:body.amount,direction:"add"});return {player_nickname:d.nickname,new_balance:d.new_balance};}
+ if(action==="grant_stars")return authCall("stars_adjust",{nickname:body.nickname,amount:body.amount,direction:body.direction||"add",reason:body.reason});
+ if(action==="stats")return authCall("admin_stats",{});
+ if(action==="history")return authCall("admin_wallet_history",{nickname:body.nickname||""});
+ if(action==="maintenance")return authCall("admin_set_maintenance",{enabled:body.enabled===true});
+ if(action==="ban")return authCall("admin_set_ban",{nickname:body.nickname,banned:body.banned===true,reason:body.reason});
+ if(action==="delete_player")return authCall("admin_delete_player",{nickname:body.nickname});
  throw new Error("Эта административная функция пока не подключена к серверу.");
 }
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();return window.skebobIsAdmin;}
@@ -55,6 +72,11 @@ async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refr
 window.skebobGrantMoney=async(nickname,amount)=>adminAction("grant_stars",{nickname,amount:Math.round(Number(amount))});
 window.skebobLookupPlayer=async(nickname)=>adminAction("lookup",{nickname});
 window.skebobGetAllPlayerAccounts=async()=>{const d=await adminAction("players");return d.players||[];};
+window.skebobGetAdminStats=async()=>adminAction("stats");
+window.skebobGetWalletHistory=async(nickname)=>adminAction("history",{nickname});
+window.skebobSetMaintenance=async(enabled)=>adminAction("maintenance",{enabled});
+window.skebobSetPlayerBan=async(nickname,banned,reason)=>adminAction("ban",{nickname,banned,reason});
+window.skebobDeletePlayer=async(nickname)=>adminAction("delete_player",{nickname});
 window.skebobSendPlayerNotification=async(nickname,message)=>adminAction("notify",{nickname,message});
 window.skebobPublishGlobalAnnouncement=async(message)=>adminAction("announce",{message});
 window.skebobBanPlayer=async(nickname,months,days)=>adminAction("ban",{nickname,months,days});
@@ -64,7 +86,7 @@ window.skebobCheckOfficialAccount=async()=>authCall("badge_admin_check",{});
 window.skebobGetBadgeForNickname=async(nickname)=>authCall("badge_get",{nickname});
 window.skebobAdminSetBadge=async(nickname,color)=>authCall("badge_set",{nickname,color});
 window.skebobAdminRemoveBadge=async(nickname)=>authCall("badge_remove",{nickname});
-window.skebobOfficialAdjustStars=async(nickname,amount,direction)=>authCall("stars_adjust",{nickname,amount,direction});
+window.skebobOfficialAdjustStars=async(nickname,amount,direction,reason)=>authCall("stars_adjust",{nickname,amount,direction,reason});
 window.skebobRefreshWallet=async()=>{const d=await authCall("load",{});if(typeof state!=="undefined"&&state){state.balance=Math.max(0,Number(d.balance)||0);if(typeof render==="function")render();}return d.balance;};
 window.skebobSetPlayerBadge=async(nickname,color)=>{const normalized=color==="gold"?"yellow":color;const d=await window.skebobAdminSetBadge(nickname,normalized);return {player_nickname:d.nickname,color:d.color};};
 window.skebobRemovePlayerBadge=async(nickname)=>{const d=await window.skebobAdminRemoveBadge(nickname);return d.nickname;};
