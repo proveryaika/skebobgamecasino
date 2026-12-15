@@ -47,6 +47,8 @@ window.skebobCheckOfficialAccount=async()=>authCall("badge_admin_check",{});
 window.skebobGetBadgeForNickname=async(nickname)=>authCall("badge_get",{nickname});
 window.skebobAdminSetBadge=async(nickname,color)=>authCall("badge_set",{nickname,color});
 window.skebobAdminRemoveBadge=async(nickname)=>authCall("badge_remove",{nickname});
+window.skebobOfficialAdjustStars=async(nickname,amount,direction)=>authCall("stars_adjust",{nickname,amount,direction});
+window.skebobRefreshWallet=async()=>{const d=await authCall("load",{});if(typeof state!=="undefined"&&state){state.balance=Math.max(0,Number(d.balance)||0);if(typeof render==="function")render();}return d.balance;};
 window.skebobSetPlayerBadge=async(nickname,color)=>{const normalized=color==="gold"?"yellow":color;const d=await window.skebobAdminSetBadge(nickname,normalized);return {player_nickname:d.nickname,color:d.color};};
 window.skebobRemovePlayerBadge=async(nickname)=>{const d=await window.skebobAdminRemoveBadge(nickname);return d.nickname;};
 window.skebobResetPlayerProgress=async(nickname)=>adminAction("reset_progress",{nickname});
