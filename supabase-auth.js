@@ -106,6 +106,13 @@ window.skebobAdminDeleteByNickname=async function(){
  catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось удалить аккаунт");}
  finally{button.disabled=false;button.textContent="🗑️ УДАЛИТЬ АККАУНТ";}
 };
+document.addEventListener("click",function(event){
+ const target=event.target;
+ const ban=target&&target.closest?target.closest("#adminBanSubmit"):null;
+ const del=target&&target.closest?target.closest("#adminDeleteSubmit"):null;
+ if(ban){event.preventDefault();if(typeof window.skebobAdminBanByNickname==="function")window.skebobAdminBanByNickname();else{const s=document.getElementById("adminBanStatus");if(s)s.textContent="Ошибка: скрипт блокировки не загрузился. Обнови страницу.";} }
+ if(del){event.preventDefault();if(typeof window.skebobAdminDeleteByNickname==="function")window.skebobAdminDeleteByNickname();else{const s=document.getElementById("adminDeleteStatus");if(s)s.textContent="Ошибка: скрипт удаления не загрузился. Обнови страницу.";} }
+},true);
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof updateNicknameUI==="function")updateNicknameUI();else if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();if(window.skebobIsAdmin&&typeof window.refreshOfficialAdminStats==="function"){window.refreshOfficialAdminStats().catch(e=>console.warn("Admin stats:",e));}return window.skebobIsAdmin;}
 async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refreshMyPlayerBadge==="function")await window.refreshMyPlayerBadge();try{await window.skebobShowPendingGlobalAnnouncements();await window.skebobShowPendingNotifications();}catch(e){console.warn("Pending messages:",e);}}
 
