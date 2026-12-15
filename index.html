@@ -2272,6 +2272,7 @@ window.prompt=(message,value)=>{void skebobDialog("prompt",message,value);return
 <div class="sk-coins"><span class="sk-coin">⭐</span><span id="dashboardBalance">1,000</span></div><div id="leaderboardWidget" class="leaderboard-widget"><button id="leaderboardToggle" class="leaderboard-toggle" type="button" aria-expanded="false">🏆 ЛИДЕРБОРД <span id="leaderboardArrow">▼</span></button><div id="leaderboardPanel" class="leaderboard-panel" aria-label="Топ 20 игроков"><div class="leaderboard-head"><span>ТОП-20 ПО БАЛАНСУ</span></div><div id="leaderboardRows" class="leaderboard-note">Загружаем рейтинг…</div></div></div>
 
 
+<button id="supportOpenButton" type="button" onclick="openPlayerSupport()" style="margin-left:auto;padding:10px 18px;border:1px solid #a66cff;border-radius:12px;background:linear-gradient(135deg,#6736a5,#32145d);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 18px #7b39d944">💬 Поддержка</button>
 </div>
 <div class="sk-games">
 <button class="sk-game" onclick="showPage('plane')"><span class="sk-art"><img src="/skebobgamecasino/assets/games/assets/games/plane.webp" alt="Самолёт" loading="eager"></span><span class="sk-game-name">Самолёт</span><span class="sk-play">Играть →</span></button>
@@ -6859,6 +6860,7 @@ function renderSpecialAccountControls(){
  if(window.skebobIsAdmin===true){
   html+='<div style="display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px"><button type="button" class="goldbtn" style="width:100%" onclick="openMoneyGrantModal()">⭐ ВЫДАТЬ ЗВЁЗДЫ ПО НИКУ</button><button type="button" class="goldbtn" style="width:100%;background:linear-gradient(135deg,#6335bd,#35116e)" onclick="openProfileLookupModal()">🔎 ПРОВЕРИТЬ АККАУНТ ПО НИКУ</button><button type="button" class="goldbtn" style="width:100%;background:linear-gradient(135deg,#245fa8,#173c70)" onclick="openPlayerAccountsModal()">👥 ПОКАЗАТЬ ВСЕ АККАУНТЫ</button></div>';
  }
+ if(isOfficial){html+='<button type="button" class="goldbtn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#6939a9,#35165e)" onclick="openOfficialSupport()">💬 ОБРАЩЕНИЯ В ПОДДЕРЖКУ</button>';}
  host.innerHTML=html+'</div>';
 }
 
