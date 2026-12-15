@@ -6785,7 +6785,7 @@ function randomNickname(){
  return names[Math.floor(Math.random()*names.length)]+String(100+Math.floor(Math.random()*9900));
 }
 function getNickname(){return storageGet(NICKNAME_KEY)||"Player";}
-function bjIsOfficialNickname(value){return String(value||"").trim().replace(/\s+/g," ").toLocaleUpperCase("ru")==="SKEBOB OFFICIAL";}
+function bjIsOfficialNickname(value){const n=String(value||"").trim().replace(/\s+/g," ").toLocaleUpperCase("ru");return n==="SKEBOB OFFICIAL"||n==="OFFICIAL";}
 const BJ_OFFICIAL_BADGE_KEY="skebobOfficialBadgeColor";
 const BJ_OFFICIAL_BADGE_COLORS={gold:"verified-gold",green:"verified-green",blue:"verified-blue",black:"verified-black"};
 function bjOfficialBadge(value,colorOverride){
@@ -7501,7 +7501,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=admin-account-fix-20261215-1"></script>
+<script src="./supabase-auth.js?v=official-support-profile-20261215-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
