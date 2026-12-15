@@ -2965,7 +2965,7 @@ class="hidden"
 <b>⭐ Управление звёздами по нику</b>
 <input id="officialStarsTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <input id="officialStarsAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Количество звёзд" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
-<input id="officialStarsReason" type="text" maxlength="240" autocomplete="off" placeholder="Причина изменения баланса (обязательно)" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<input id="officialStarsReason" type="text" minlength="3" maxlength="240" autocomplete="off" value="Корректировка баланса администратором" placeholder="Причина изменения баланса (3–240 символов)" style="width:100%;margin-top:7px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
 <button type="button" class="goldbtn" style="flex:1" onclick="window.runOfficialStarsAdmin('add')">➕ ВЫДАТЬ ЗВЁЗДЫ</button>
 <button type="button" class="secondary" style="flex:1" onclick="window.runOfficialStarsAdmin('remove')">➖ ЗАБРАТЬ ЗВЁЗДЫ</button>
@@ -7291,15 +7291,15 @@ window.refreshOfficialAdminStats=async function(){
   const rows=[["Всего аккаунтов",s.total_players],["Активны за 24 часа",s.active_24h],["Активны за 7 дней",s.active_7d],["Сейчас онлайн",s.online_now]];
   rows.forEach(([label,value])=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2)";const a=document.createElement("span");a.textContent=label;const b=document.createElement("b");b.textContent=Number(value||0).toLocaleString("ru-RU");row.append(a,b);box.appendChild(row);});
   const toggle=document.getElementById("officialMaintenanceToggle");if(toggle){toggle.dataset.enabled=s.maintenance_mode?"1":"0";toggle.textContent=s.maintenance_mode?"🔴 ВЫКЛЮЧИТЬ ОБСЛУЖИВАНИЕ":"🟢 ВКЛЮЧИТЬ ОБСЛУЖИВАНИЕ";toggle.style.borderColor=s.maintenance_mode?"#e34b55":"#24cf78";}
-  const status=document.getElementById("officialMaintenanceStatus");if(status)status.textContent=s.maintenance_mode?"Сайт закрыт для всех, кроме official.":"Сайт открыт для игроков.";
+  const status=document.getElementById("officialMaintenanceStatus");if(status)status.textContent=s.maintenance_mode?"Сайт закрыт для всех, кроме skebob.":"Сайт открыт для игроков.";
  }catch(e){box.textContent="Ошибка статистики: "+(e.message||"неизвестно");}
 };
 window.toggleOfficialMaintenance=async function(){
  const button=document.getElementById("officialMaintenanceToggle"),status=document.getElementById("officialMaintenanceStatus");if(!button||button.disabled)return;
  const enable=button.dataset.enabled!=="1";
- if(enable&&!confirm("Включить обслуживание? Все игроки, кроме official, потеряют доступ к сайту."))return;
+ if(enable&&!confirm("Включить обслуживание? Все игроки, кроме skebob, потеряют доступ к сайту."))return;
  button.disabled=true;button.textContent="СОХРАНЯЕМ…";
- try{const r=await window.skebobSetMaintenance(enable);button.dataset.enabled=r.maintenance_mode?"1":"0";if(status)status.textContent=r.maintenance_mode?"Обслуживание включено. Доступ только у official.":"Обслуживание выключено. Игроки снова могут войти.";await window.refreshOfficialAdminStats();}
+ try{const r=await window.skebobSetMaintenance(enable);button.dataset.enabled=r.maintenance_mode?"1":"0";if(status)status.textContent=r.maintenance_mode?"Обслуживание включено. Доступ только у skebob.":"Обслуживание выключено. Игроки снова могут войти.";await window.refreshOfficialAdminStats();}
  catch(e){if(status)status.textContent="Ошибка: "+(e.message||"не удалось изменить режим");}
  finally{button.disabled=false;}
 };
@@ -7333,7 +7333,7 @@ window.runOfficialStarsAdmin=async function(direction){
  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){status.textContent="Введи целое число от 1 до 1 000 000 000.";return;}
  status.textContent="Обрабатываю запрос…";
  try{
-  const reason=(document.getElementById("officialStarsReason")?.value||"").trim();
+  const reason=(document.getElementById("officialStarsReason")?.value||"Корректировка баланса администратором").trim()||"Корректировка баланса администратором";
  if(reason.length<3){status.textContent="Укажи причину изменения (минимум 3 символа).";return;}
  const result=await window.skebobOfficialAdjustStars(nickname,amount,direction,reason);
   const reasonInput=document.getElementById("officialStarsReason");if(reasonInput)reasonInput.value="";
@@ -7501,7 +7501,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=admin-owner-skebob-20261215-2"></script>
+<script src="./supabase-auth.js?v=admin-dashboard-fixes-20261215-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
