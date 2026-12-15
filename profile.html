@@ -16,6 +16,7 @@ main{width:min(720px,calc(100% - 28px));margin:34px auto}.card{background:var(--
 h1{font-size:27px;margin:9px 0 7px}.muted{color:var(--muted);line-height:1.5}.verified{display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;margin-left:7px;border-radius:50%;background:#258cf4;color:white;font-size:13px;font-weight:900}.verified.verified-gold{background:#e0aa20}.verified.verified-green{background:#20a568}.verified.verified-blue{background:#258cf4}.verified.verified-black{background:#08090d;color:#fff;border:1px solid #777}.badge-choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.badge-choices button{flex:1;min-width:120px}.badge-choices button.active{outline:2px solid var(--gold);background:#493819;color:#ffda7c}
 .field{display:flex;gap:9px;margin-top:12px}.field input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text)}
 .notice{font-size:13px;color:var(--muted);margin-top:12px}.official-tools{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.primary{background:#493819;color:#ffda7c;border-color:#80652e}
+.no-copy-nick,#shownNick{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;cursor:default}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:480px){.field{flex-direction:column}.field button{width:100%}header{padding:14px}}
 </style>
@@ -46,10 +47,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 </main>
 <footer>SKEBOB • Страница профиля</footer>
-<script src="./supabase-auth.js?v=badge-api-fix-20261215-4"></script>
+<script src="./supabase-auth.js?v=official-stars-badge-profile-20261215-1"></script>
 <script>
 (function(){
  const shown=document.getElementById('shownNick');
+ shown.classList.add('no-copy-nick');
  const official='official';
  const tools=document.getElementById('officialTools');
  const badgeClasses={yellow:'verified-gold',green:'verified-green',blue:'verified-blue',black:'verified-black'};
