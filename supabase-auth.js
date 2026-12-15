@@ -64,6 +64,16 @@ async function adminAction(action,body={}){
  if(action==="maintenance")return authCall("admin_set_maintenance",{enabled:body.enabled===true});
  if(action==="ban")return authCall("admin_set_ban",{nickname:body.nickname,banned:body.banned===true,reason:body.reason});
  if(action==="delete_player")return authCall("admin_delete_player",{nickname:body.nickname});
+ if(action==="freeze")return authCall("admin_freeze",{nickname:body.nickname,months:body.months,days:body.days});
+ if(action==="unban")return authCall("admin_unban",{nickname:body.nickname});
+ if(action==="reset_progress")return authCall("admin_reset_progress",{nickname:body.nickname});
+ if(action==="notify")return authCall("admin_notify",{nickname:body.nickname,message:body.message});
+ if(action==="announce")return authCall("admin_announce",{message:body.message});
+ if(action==="pending")return authCall("admin_pending",{});
+ if(action==="mark_pending_read")return authCall("admin_mark_pending_read",{kind:body.kind,id:body.id});
+ if(action==="popular_games")return authCall("admin_popular_games",{});
+ if(action==="game_stats")return authCall("admin_game_stats",{});
+ if(action==="track_launch")return authCall("admin_track_launch",{game_id:body.game_id});
  throw new Error("Эта административная функция пока не подключена к серверу.");
 }
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();return window.skebobIsAdmin;}
