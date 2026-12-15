@@ -966,7 +966,7 @@ line-height:1.6;
 .plinko-last{background:var(--panel);border:1px solid var(--border2);border-radius:12px;text-align:center;padding:13px;margin:12px 0;color:var(--muted);font-size:13px;min-height:46px}
 .plinko-info{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 2px}
 @media(max-width:390px){.plinko-board{height:300px}.plinko-peg{width:6px;height:6px}.plinko-slot{padding:7px 0;font-size:8px}}
-.skebob-verified{display:inline-grid;place-items:center;vertical-align:middle;width:19px;height:19px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--verified-color,#258cf4);color:#fff;font-size:13px;line-height:1;box-shadow:0 0 0 2px #ffffff20;cursor:pointer}.skebob-verified.verified-gold{--verified-color:#e0aa20}.skebob-verified.verified-green{--verified-color:#20a568}.skebob-verified.verified-blue{--verified-color:#258cf4}.skebob-verified.verified-black{--verified-color:#111;box-shadow:0 0 0 2px #777}.verified-choice-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.verified-choice{flex:1;min-width:90px}.verified-choice.active{outline:2px solid var(--accent);outline-offset:2px}.skebob-verified:hover{background:var(--verified-color,#258cf4);transform:none}
+.skebob-verified{display:inline-grid;place-items:center;vertical-align:middle;width:20px;height:20px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--verified-color,#258cf4);color:#fff;font-size:13px;line-height:1;box-shadow:0 0 0 2px #ffffff20;cursor:default}.skebob-verified.verified-gold{--verified-color:#e0aa20}.skebob-verified.verified-green{--verified-color:#20a568}.skebob-verified.verified-blue{--verified-color:#258cf4}.skebob-verified.verified-black{--verified-color:#111;box-shadow:0 0 0 2px #777}.skebob-verified.verified-yellow{--verified-color:#e0aa20}.verified-choice-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.verified-choice{flex:1;min-width:90px}.verified-choice.active{outline:2px solid var(--accent);outline-offset:2px}.skebob-verified:hover{background:var(--verified-color,#258cf4);transform:none}
 .special-account-badge{display:inline-grid;place-items:center;vertical-align:middle;width:19px;height:19px;margin-left:6px;padding:0;border:0;border-radius:50%;color:#fff;font-size:13px;line-height:1;cursor:pointer}.special-account-badge.media{background:#20b76b;box-shadow:0 0 0 2px #20b76b30}.special-account-badge.vip{background:#d7a51b;box-shadow:0 0 0 2px #d7a51b30}.special-account-controls{margin-top:12px;padding:12px;border:1px solid var(--border2);border-radius:14px;background:var(--panel2)}.special-account-controls button{margin-top:8px}
 /* SLOTS */
 .slots-machine{display:flex;justify-content:center;gap:10px;margin:22px auto;padding:15px;background:linear-gradient(145deg,#392713,#14131a);border:3px solid #b98732;border-radius:18px;max-width:420px;box-shadow:0 0 24px #f4c75e22}
@@ -2952,7 +2952,12 @@ class="hidden"
 <button type="button" data-official-badge-color="blue">🔵 Голубая</button><button type="button" data-official-badge-color="green">🟢 Зелёная</button><button type="button" data-official-badge-color="yellow">🟡 Жёлтая</button><button type="button" data-official-badge-color="black">⚫ Чёрная</button>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-<button type="button" class="goldbtn" id="officialBadgeGive">Выдать галочку</button><button type="button" class="secondary" id="officialBadgeRemove">Снять галочку</button><button type="button" class="secondary" id="officialBadgeCheck">Проверить ник</button>
+<button type="button" class="goldbtn" id="officialBadgeGive">Выдать галочку</button><button type="button" class="secondary" id="officialBadgeCheck">Проверить ник</button>
+</div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid var(--border2)">
+<b>Забрать галочку по нику</b>
+<input id="officialBadgeRevokeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока, у которого забрать галочку" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<button type="button" class="secondary" id="officialBadgeRevoke" style="margin-top:10px;width:100%">✖ ЗАБРАТЬ ГАЛОЧКУ</button>
 </div>
 <div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
 </div>
@@ -7205,16 +7210,16 @@ async function verifyOfficialBadgeAdmin(){
  }catch(error){if(status)status.textContent="Панель отображается; серверная проверка: "+(error.message||"ошибка запроса");}
 }
 async function runOfficialBadgeAdmin(action){
- const input=document.getElementById("officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
+ const input=document.getElementById(action==="revoke"?"officialBadgeRevokeTarget":"officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
  const nickname=(input?.value||"").trim().toLowerCase();
  if(!nickname){status.textContent="Введи ник игрока.";return;}
  status.textContent="Обрабатываю запрос…";
  try{
   let result;
   if(action==="give")result=await window.skebobAdminSetBadge(nickname,officialBadgeSelectedColor);
-  else if(action==="remove")result=await window.skebobAdminRemoveBadge(nickname);
+  else if(action==="revoke")result=await window.skebobAdminRemoveBadge(nickname);
   else result=await window.skebobGetBadgeForNickname(nickname);
-  status.textContent=action==="give"?"✓ Галочка "+officialBadgeSelectedColor+" выдана: "+result.nickname:action==="remove"?"Галочка снята: "+result.nickname:result.nickname+": "+(result.color||"галочки нет");
+  status.textContent=action==="give"?"✓ Галочка выдана игроку "+result.nickname+" ("+result.color+").":action==="revoke"?"✓ Галочка снята у игрока "+result.nickname+".":result.nickname+": "+(result.color||"галочки нет");
  }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
 }
 document.querySelectorAll("[data-official-badge-color]").forEach(button=>button.addEventListener("click",()=>{
@@ -7222,15 +7227,16 @@ document.querySelectorAll("[data-official-badge-color]").forEach(button=>button.
  document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");
 }));
 document.getElementById("officialBadgeGive")?.addEventListener("click",()=>runOfficialBadgeAdmin("give"));
-document.getElementById("officialBadgeRemove")?.addEventListener("click",()=>runOfficialBadgeAdmin("remove"));
+document.getElementById("officialBadgeRevoke")?.addEventListener("click",()=>runOfficialBadgeAdmin("revoke"));
 document.getElementById("officialBadgeCheck")?.addEventListener("click",()=>runOfficialBadgeAdmin("check"));
 window.addEventListener("skebob-auth-ready",verifyOfficialBadgeAdmin);
 
 window.refreshMyPlayerBadge=async function(){
  try{
-  const type=await window.skebobGetMyBadge();
-  const labels={green:"media-partner",blue:"официальный аккаунт",gold:"vip"};
-  window.currentPlayerBadgeHtml=type&&labels[type]?' <button type="button" class="skebob-verified verified-'+type+'" title="'+labels[type]+'" aria-label="'+labels[type]+'" onclick="alert(\''+labels[type]+'\')">✓</button>':"";
+  const result=await window.skebobGetBadgeForNickname(getNickname());
+  const colors={blue:"verified-blue",green:"verified-green",yellow:"verified-yellow",black:"verified-black"};
+  const colorClass=colors[result.color]||"";
+  window.currentPlayerBadgeHtml=result.color?' <span class="skebob-verified '+colorClass+'" title="Подтверждённый аккаунт" aria-label="Подтверждённый аккаунт"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M4 10.5 8 14l8-8" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
   const p=document.getElementById("profileNickname");
   if(p)p.innerHTML=bjEscape(getNickname())+bjOfficialBadge(getNickname())+bjSpecialAccountBadge(getNickname())+(window.currentPlayerBadgeHtml||"");
  }catch(error){console.warn("Player badge load:",error);}
@@ -7382,7 +7388,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=official-badge-admin-20261215-1"></script>
+<script src="./supabase-auth.js?v=official-badge-admin-20261215-2"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
