@@ -73,7 +73,7 @@ window.skebobGrantMoney=async(nickname,amount,reason)=>adminAction("grant_stars"
 window.skebobLookupPlayer=async(nickname)=>adminAction("lookup",{nickname});
 window.skebobGetAllPlayerAccounts=async()=>{const d=await adminAction("players");return d.players||[];};
 window.skebobGetAdminStats=async()=>adminAction("stats");
-window.skebobGetWalletHistory=async(nickname)=>adminAction("history",{nickname});
+window.skebobGetWalletHistory=async(nickname,before)=>authCall("admin_wallet_history",{nickname:nickname||"",before:before||null});
 window.skebobSetMaintenance=async(enabled)=>adminAction("maintenance",{enabled});
 window.skebobSetPlayerBan=async(nickname,banned,reason)=>adminAction("ban",{nickname,banned,reason});
 window.skebobDeletePlayer=async(nickname)=>adminAction("delete_player",{nickname});
