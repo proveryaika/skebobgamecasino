@@ -114,6 +114,38 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: true, nickname: target.username, color });
     }
 
+    if (mode === "stars_adjust") {
+      const { data: actor, error: actorError } = await admin.from("player_profiles")
+        .select("username").eq("user_id", user.id).single();
+      if (actorError) throw actorError;
+      if (String(actor.username).toLowerCase() !== "official") return fail("Нет доступа к панели администратора.", 403);
+
+      const nickname = String(body.nickname || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(nickname)) return fail("Некорректный ник.");
+      const amount = Number(body.amount);
+      const direction = String(body.direction || "");
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000000) return fail("Количество звёзд должно быть целым числом от 1 до 1 000 000 000.");
+      if (direction !== "add" && direction !== "remove") return fail("Неизвестное действие со звёздами.");
+
+      const { data: target, error: targetError } = await admin.from("player_profiles")
+        .select("user_id,username").eq("username_normalized", nickname).maybeSingle();
+      if (targetError) throw targetError;
+      if (!target) return fail("Игрок с таким ником не найден.", 404);
+
+      const { data: wallet, error: walletError } = await admin.from("player_wallets")
+        .select("balance").eq("user_id", target.user_id).single();
+      if (walletError) throw walletError;
+      const oldBalance = Number(wallet.balance);
+      const newBalance = direction === "add" ? oldBalance + amount : oldBalance - amount;
+      if (direction === "remove" && newBalance < 0) return fail("Нельзя забрать больше звёзд, чем есть на балансе. Сейчас у игрока " + oldBalance + " ⭐.");
+      if (!Number.isFinite(newBalance) || newBalance < 0) return fail("Не удалось рассчитать новый баланс.");
+
+      const { data: updated, error: updateError } = await admin.from("player_wallets")
+        .update({ balance: newBalance }).eq("user_id", target.user_id).select("balance").single();
+      if (updateError) throw updateError;
+      return reply({ ok: true, nickname: target.username, old_balance: oldBalance, new_balance: Number(updated.balance), direction });
+    }
+
     if (mode === "load") {
       const [{ data: profile, error: profileError }, { data: wallet, error: walletError }, { data: save, error: saveError }] = await Promise.all([
         admin.from("player_profiles").select("username").eq("user_id", user.id).single(),
