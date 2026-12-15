@@ -55,8 +55,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  const badgeClasses={yellow:'verified-gold',green:'verified-green',blue:'verified-blue',black:'verified-black'};
  let selectedColor='blue';
  let currentBadge=null;
- function currentNick(){return window.getNickname?window.getNickname():(localStorage.getItem('skebobNickname')||'Player');}
- function isOfficial(){return currentNick().trim().toLowerCase()===official;}
+ function currentNick(){
+  try{
+   const account=JSON.parse(localStorage.getItem('skebobAccount')||'{}');
+   return (account.username||window.skebobAccount?.user_metadata?.username||localStorage.getItem('skebobNickname')||(window.getNickname?window.getNickname():'')||'Player').trim();
+  }catch(_){return (localStorage.getItem('skebobNickname')||'Player').trim();}
+ }
+ function isOfficial(){
+  const names=[currentNick(),localStorage.getItem('skebobNickname')||''];
+  try{names.push(JSON.parse(localStorage.getItem('skebobAccount')||'{}').username||'');}catch(_){}
+  names.push(window.skebobAccount?.user_metadata?.username||'');
+  return names.some(n=>String(n).trim().toLowerCase()===official);
+ }
  function render(){
   const nick=currentNick();
   shown.textContent=nick;
@@ -94,7 +104,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  if(localStorage.getItem('skebobProfileLight')==='1')document.body.classList.add('light');
  window.addEventListener('skebob-auth-ready',async()=>{render();await refreshOwnBadge();});
  render();
- if(window.initSupabaseAuth)window.initSupabaseAuth().catch(e=>console.warn('Auth init:',e));
+ if(window.initSupabaseAuth)window.initSupabaseAuth().then(async()=>{render();await refreshOwnBadge();}).catch(e=>console.warn('Auth init:',e));
 })();</script>
 </body>
 </html>
