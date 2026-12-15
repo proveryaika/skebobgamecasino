@@ -69,7 +69,7 @@ async function adminAction(action,body={}){
 async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();return window.skebobIsAdmin;}
 async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refreshMyPlayerBadge==="function")await window.refreshMyPlayerBadge();try{await window.skebobShowPendingGlobalAnnouncements();await window.skebobShowPendingNotifications();}catch(e){console.warn("Pending messages:",e);}}
 
-window.skebobGrantMoney=async(nickname,amount)=>adminAction("grant_stars",{nickname,amount:Math.round(Number(amount))});
+window.skebobGrantMoney=async(nickname,amount,reason)=>adminAction("grant_stars",{nickname,amount:Math.round(Number(amount)),reason});
 window.skebobLookupPlayer=async(nickname)=>adminAction("lookup",{nickname});
 window.skebobGetAllPlayerAccounts=async()=>{const d=await adminAction("players");return d.players||[];};
 window.skebobGetAdminStats=async()=>adminAction("stats");
