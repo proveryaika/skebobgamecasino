@@ -55,10 +55,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div>
 <div class="notice" id="officialStarsStatus" role="status" aria-live="polite"></div>
 </div>
+<div class="card" style="margin-top:14px">
+<h3>👥 Все аккаунты</h3>
+<button class="primary" type="button" id="officialLoadAccounts">Показать все аккаунты</button>
+<div id="officialAccountsStatus" class="notice" role="status"></div>
+<div id="officialAccountsList" style="max-height:300px;overflow:auto;margin-top:8px"></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h3>🔎 Проверка аккаунта по нику</h3>
+<div class="field"><input id="officialLookupNick" maxlength="20" placeholder="Ник игрока" autocomplete="off"><button class="primary" type="button" id="officialLookupButton">Проверить</button></div>
+<div id="officialLookupResult" class="notice" role="status"></div>
+</div>
 </section>
 </main>
 <footer>SKEBOB • Страница профиля</footer>
-<script src="./supabase-auth.js?v=official-stars-badge-profile-20261215-1"></script>
+<script src="./supabase-auth.js?v=admin-tools-online-badge-fix-20261215-3"></script>
 <script>
 (function(){
  const shown=document.getElementById('shownNick');
@@ -97,7 +108,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  async function refreshOwnBadge(){
   const nick=currentNick();
   if(!nick||nick==='Player')return;
-  try{const result=await window.skebobGetBadgeForNickname(nick);currentBadge=result.color||null;render();}catch(e){console.warn('Badge load failed:',e);}
+  try{const result=await window.skebobGetBadgeForNickname();currentBadge=result.color||null;render();}catch(e){console.warn('Badge load failed:',e);}
  }
  const starsStatus=document.getElementById('officialStarsStatus');
  async function runStars(direction){
@@ -114,6 +125,31 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  }
  document.getElementById('officialStarsGive').addEventListener('click',()=>runStars('add'));
  document.getElementById('officialStarsRemove').addEventListener('click',()=>runStars('remove'));
+ const accountsButton=document.getElementById('officialLoadAccounts');
+ accountsButton.addEventListener('click',async()=>{
+  const status=document.getElementById('officialAccountsStatus'),list=document.getElementById('officialAccountsList');
+  accountsButton.disabled=true;status.textContent='Загружаем…';list.replaceChildren();
+  try{
+   const players=await window.skebobGetAllPlayerAccounts();
+   status.textContent='Всего аккаунтов: '+players.length;
+   players.forEach(player=>{
+    const row=document.createElement('div');row.style.cssText='padding:9px;border-bottom:1px solid var(--border);font-size:13px';
+    const name=document.createElement('b');name.textContent=player.nickname;
+    const detail=document.createElement('div');detail.className='muted';detail.textContent=Number(player.balance||0).toLocaleString('ru-RU')+' ⭐ · '+(player.is_online?'🟢 В сети':'🔴 Не в сети');
+    row.append(name,detail);list.appendChild(row);
+   });
+  }catch(error){status.textContent='Ошибка: '+(error.message||'не удалось загрузить список');}
+  finally{accountsButton.disabled=false;}
+ });
+ document.getElementById('officialLookupButton').addEventListener('click',async()=>{
+  const input=document.getElementById('officialLookupNick'),out=document.getElementById('officialLookupResult'),nickname=input.value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(nickname)){out.textContent='Введи корректный ник (3–20 символов).';return;}
+  out.textContent='Ищем аккаунт…';
+  try{
+   const p=await window.skebobLookupPlayer(nickname);
+   out.textContent=p.nickname+' · '+Number(p.balance||0).toLocaleString('ru-RU')+' ⭐ · '+(p.is_online?'🟢 Сейчас в сети':'🔴 Не в сети')+' · '+(p.badge_color?'Галочка: '+p.badge_color:'Без галочки')+' · Создан: '+new Date(p.created_at).toLocaleString('ru-RU');
+  }catch(error){out.textContent='Ошибка: '+(error.message||'аккаунт не найден');}
+ });
  const status=document.getElementById('badgeAdminStatus');
  const target=document.getElementById('badgeTargetNick');
  async function runBadge(action){
