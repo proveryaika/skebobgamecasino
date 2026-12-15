@@ -2944,6 +2944,18 @@ class="hidden"
 <h2>👤 ПРОФИЛЬ</h2>
 <div class="panel profile-identity-card"><div class="profile-banner" id="profileBanner" aria-hidden="true"></div><div class="small">ТВОЙ NICKNAME</div><span id="profileCustomAvatar" class="profile-custom-avatar" aria-hidden="true"></span><strong id="profileNickname" style="display:block;font-size:22px;margin:8px 0 12px">Player</strong><button class="secondary" onclick="changeNickname()">✏️ ИЗМЕНИТЬ NICKNAME</button><button id="test7273LogoutButton" type="button" class="secondary" style="display:none;margin-top:10px;border-color:#e34b55;color:#ff8585" onclick="window.skebobLogout()">↪ ВЫЙТИ ИЗ ПРОФИЛЯ</button></div>
 <div id="specialAccountControls"></div>
+<div id="officialBadgeAdminPanel" class="panel" style="display:none;margin-top:14px;border:1px solid #b77aff">
+<h3 style="margin:0 0 8px;color:#d39aff">🛡️ АДМИН-ПАНЕЛЬ OFFICIAL</h3>
+<div class="small">Выдача постоянных галочек игрокам по нику.</div>
+<input id="officialBadgeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+<button type="button" data-official-badge-color="blue">🔵 Голубая</button><button type="button" data-official-badge-color="green">🟢 Зелёная</button><button type="button" data-official-badge-color="yellow">🟡 Жёлтая</button><button type="button" data-official-badge-color="black">⚫ Чёрная</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button type="button" class="goldbtn" id="officialBadgeGive">Выдать галочку</button><button type="button" class="secondary" id="officialBadgeRemove">Снять галочку</button><button type="button" class="secondary" id="officialBadgeCheck">Проверить ник</button>
+</div>
+<div id="officialBadgeStatus" class="small" role="status" aria-live="polite" style="margin-top:10px"></div>
+</div>
 
 <div class="profile-hero">
 
@@ -7176,6 +7188,41 @@ function updateNicknameUI(){
  if(p)p.innerHTML=bjEscape(nick)+bjOfficialBadge(nick)+bjSpecialAccountBadge(nick)+(window.currentPlayerBadgeHtml||"");
  renderSpecialAccountControls();
 }
+let officialBadgeSelectedColor="blue";
+async function verifyOfficialBadgeAdmin(){
+ const panel=document.getElementById("officialBadgeAdminPanel");
+ const status=document.getElementById("officialBadgeStatus");
+ if(!panel)return;
+ panel.style.display="none";
+ if(!window.skebobCheckOfficialAccount){if(status)status.textContent="Не загружен модуль авторизации.";return;}
+ try{
+  const result=await window.skebobCheckOfficialAccount();
+  panel.style.display=result&&result.is_official===true?"block":"none";
+  if(status)status.textContent=result&&result.is_official===true?"Доступ подтверждён для official.":"";
+ }catch(error){if(status)status.textContent="Не удалось проверить права: "+(error.message||"ошибка запроса");}
+}
+async function runOfficialBadgeAdmin(action){
+ const input=document.getElementById("officialBadgeTarget"),status=document.getElementById("officialBadgeStatus");
+ const nickname=(input?.value||"").trim().toLowerCase();
+ if(!nickname){status.textContent="Введи ник игрока.";return;}
+ status.textContent="Обрабатываю запрос…";
+ try{
+  let result;
+  if(action==="give")result=await window.skebobAdminSetBadge(nickname,officialBadgeSelectedColor);
+  else if(action==="remove")result=await window.skebobAdminRemoveBadge(nickname);
+  else result=await window.skebobGetBadgeForNickname(nickname);
+  status.textContent=action==="give"?"✓ Галочка "+officialBadgeSelectedColor+" выдана: "+result.nickname:action==="remove"?"Галочка снята: "+result.nickname:result.nickname+": "+(result.color||"галочки нет");
+ }catch(error){status.textContent="Ошибка: "+(error.message||"запрос не выполнен");}
+}
+document.querySelectorAll("[data-official-badge-color]").forEach(button=>button.addEventListener("click",()=>{
+ officialBadgeSelectedColor=button.dataset.officialBadgeColor;
+ document.querySelectorAll("[data-official-badge-color]").forEach(b=>b.style.outline=b===button?"2px solid #f4c75e":"");
+}));
+document.getElementById("officialBadgeGive")?.addEventListener("click",()=>runOfficialBadgeAdmin("give"));
+document.getElementById("officialBadgeRemove")?.addEventListener("click",()=>runOfficialBadgeAdmin("remove"));
+document.getElementById("officialBadgeCheck")?.addEventListener("click",()=>runOfficialBadgeAdmin("check"));
+window.addEventListener("skebob-auth-ready",verifyOfficialBadgeAdmin);
+
 window.refreshMyPlayerBadge=async function(){
  try{
   const type=await window.skebobGetMyBadge();
