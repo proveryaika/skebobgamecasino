@@ -2947,7 +2947,7 @@ class="hidden"
 <div class="panel profile-identity-card"><div class="profile-banner" id="profileBanner" aria-hidden="true"></div><div class="small">ТВОЙ NICKNAME</div><span id="profileCustomAvatar" class="profile-custom-avatar" aria-hidden="true"></span><strong id="profileNickname" style="display:block;font-size:22px;margin:8px 0 12px">Player</strong><button class="secondary" onclick="changeNickname()">✏️ ИЗМЕНИТЬ NICKNAME</button><button id="test7273LogoutButton" type="button" class="secondary" style="display:none;margin-top:10px;border-color:#e34b55;color:#ff8585" onclick="window.skebobLogout()">↪ ВЫЙТИ ИЗ ПРОФИЛЯ</button></div>
 <div id="specialAccountControls"></div>
 <div id="officialBadgeAdminPanel" class="panel" style="display:none;margin-top:14px;border:1px solid #b77aff">
-<h3 style="margin:0 0 8px;color:#d39aff">🛡️ АДМИН-ПАНЕЛЬ OFFICIAL</h3>
+<h3 style="margin:0 0 8px;color:#d39aff">🛡️ АДМИН-ПАНЕЛЬ SKEBOB</h3>
 <div class="small">Выдача постоянных галочек игрокам по нику.</div>
 <input id="officialBadgeTarget" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text)">
 <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
@@ -2972,13 +2972,28 @@ class="hidden"
 </div>
 <div id="officialStarsStatus" class="small" role="status" aria-live="polite" style="margin-top:9px"></div>
 </div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid #e34b55">
+<b>⛔ Заблокировать по нику</b>
+<input id="adminBanNickname" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px">
+<input id="adminBanDays" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="На сколько дней (1–3650)" style="width:100%">
+<input id="adminBanReason" type="text" minlength="3" maxlength="240" autocomplete="off" placeholder="Причина блокировки (3–240 символов)" style="width:100%">
+<button type="button" class="secondary" id="adminBanSubmit" onclick="window.skebobAdminBanByNickname()" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">⛔ ЗАБЛОКИРОВАТЬ</button>
+<div id="adminBanStatus" class="small" role="status" style="margin-top:8px"></div>
+</div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid #e34b55">
+<b>🗑️ Удалить аккаунт по нику</b>
+<input id="adminDeleteNickname" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px">
+<input id="adminDeleteReason" type="text" minlength="3" maxlength="240" autocomplete="off" placeholder="Причина удаления (3–240 символов)" style="width:100%">
+<button type="button" class="secondary" id="adminDeleteSubmit" onclick="window.skebobAdminDeleteByNickname()" style="width:100%;margin-top:8px;border-color:#e34b55;color:#ff8585">🗑️ УДАЛИТЬ АККАУНТ</button>
+<div id="adminDeleteStatus" class="small" role="status" style="margin-top:8px"></div>
+</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
 <button type="button" class="goldbtn" onclick="openPlayerAccountsModal()">👥 Все аккаунты</button>
 <button type="button" class="secondary" onclick="openProfileLookupModal()">🔎 Проверка по нику</button>
 </div>
 <div class="panel" style="margin-top:14px;padding:12px;border:1px solid #9a72cf">
 <b>🛠️ Обслуживание сайта</b>
-<div class="small" style="margin:6px 0">При включении сайт будет доступен только аккаунту official. Остальные игроки увидят экран обслуживания.</div>
+<div class="small" style="margin:6px 0">При включении сайт будет доступен только аккаунту skebob. Остальные игроки увидят экран обслуживания.</div>
 <button type="button" class="secondary" id="officialMaintenanceToggle" style="width:100%" onclick="window.toggleOfficialMaintenance()">ЗАГРУЗКА СТАТУСА…</button>
 <div id="officialMaintenanceStatus" class="small" role="status" style="margin-top:7px"></div>
 </div>
@@ -7501,7 +7516,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=admin-dashboard-fixes-20261215-1"></script>
+<script src="./supabase-auth.js?v=admin-nickname-ban-delete-20261215-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
