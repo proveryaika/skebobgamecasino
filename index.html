@@ -2972,6 +2972,19 @@ class="hidden"
 </div>
 <div id="officialStarsStatus" class="small" role="status" aria-live="polite" style="margin-top:9px"></div>
 </div>
+<div class="panel" style="margin-top:14px;padding:12px;border:1px solid #e4b54d">
+<b>🎟️ ПРОМОКОДЫ</b>
+<div class="small" style="margin:6px 0">Создание бонусных кодов для игроков. Лимит 0 = без ограничений.</div>
+<input id="adminPromoCode" type="text" maxlength="24" autocomplete="off" placeholder="КОД, например SKЕBOB2026" style="width:100%;margin-top:8px;padding:11px;text-transform:uppercase">
+<input id="adminPromoReward" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Награда в ⭐" style="width:100%;margin-top:7px;padding:11px">
+<input id="adminPromoMaxUses" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0" placeholder="Лимит активаций (0 = без лимита)" style="width:100%;margin-top:7px;padding:11px">
+<label class="small" for="adminPromoExpires" style="display:block;margin-top:8px">Срок действия (необязательно)</label>
+<input id="adminPromoExpires" type="datetime-local" style="width:100%;margin-top:5px;padding:11px">
+<button type="button" class="goldbtn" id="adminPromoCreate" style="width:100%;margin-top:9px">✨ СОЗДАТЬ ПРОМОКОД</button>
+<div id="adminPromoStatus" class="small" role="status" aria-live="polite" style="margin-top:8px"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><b>Созданные коды</b><button type="button" class="secondary" id="adminPromoRefresh">↻ Обновить</button></div>
+<div id="adminPromoList" class="small" style="margin-top:8px">Загружаем промокоды…</div>
+</div>
 <div class="panel" style="margin-top:14px;padding:12px;border:1px solid #e34b55">
 <b>⛔ Заблокировать по нику</b>
 <input id="adminBanNickname" type="text" maxlength="20" autocomplete="off" placeholder="Ник игрока" style="width:100%;margin-top:10px">
@@ -3216,6 +3229,15 @@ id="profileBalance"
 
 </div>
 
+<div class="panel" style="margin-top:14px;border:1px solid #d5a83d;padding:14px">
+ <h3 style="margin:0 0 7px;color:var(--gold,#f4c75e)">🎟️ АКТИВИРОВАТЬ ПРОМОКОД</h3>
+ <div class="small">Введи код и получи бонусные ⭐ на баланс. Каждый код можно активировать один раз на аккаунт.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+  <input id="playerPromoCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="ВВЕДИ ПРОМОКОД" style="flex:1;min-width:160px;padding:12px;border-radius:10px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);text-transform:uppercase">
+  <button type="button" class="goldbtn" id="playerPromoRedeem">АКТИВИРОВАТЬ</button>
+ </div>
+ <div id="playerPromoStatus" class="small" role="status" aria-live="polite" style="margin-top:9px"></div>
+</div>
 <div class="panel profile-account-controls">
  <h3>⚙️ УПРАВЛЕНИЕ АККАУНТОМ</h3>
 <div class="profile-account-row profile-reset-row">
@@ -7516,7 +7538,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=admin-click-delegation-20261215-2"></script>
+<script src="./supabase-auth.js?v=promo-codes-20261216-1"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
