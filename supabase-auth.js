@@ -78,6 +78,9 @@ async function adminAction(action,body={}){
  if(action==="support_list")return authCall("admin_support_list",{});
  if(action==="support_messages")return authCall("admin_support_messages",{ticket_id:body.ticket_id});
  if(action==="support_reply")return authCall("admin_support_reply",{ticket_id:body.ticket_id,message:body.message});
+ if(action==="promo_create")return authCall("admin_promo_create",{code:body.code,reward_stars:body.reward_stars,max_uses:body.max_uses,expires_at:body.expires_at});
+ if(action==="promo_list")return authCall("admin_promo_list",{});
+ if(action==="promo_toggle")return authCall("admin_promo_toggle",{id:body.id,active:body.active===true});
  throw new Error("Эта административная функция пока не подключена к серверу.");
 }
 window.skebobAdminBanByNickname=async function(){
@@ -106,14 +109,72 @@ window.skebobAdminDeleteByNickname=async function(){
  catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось удалить аккаунт");}
  finally{button.disabled=false;button.textContent="🗑️ УДАЛИТЬ АККАУНТ";}
 };
+window.skebobRedeemPromoCode=async function(){
+ const input=document.getElementById("playerPromoCode"),status=document.getElementById("playerPromoStatus"),button=document.getElementById("playerPromoRedeem");
+ const code=(input?.value||"").trim().toUpperCase();
+ if(!/^[A-Z0-9_-]{3,24}$/.test(code)){if(status)status.textContent="Введи код длиной 3–24 символа (A–Z, цифры, _ или -).";return;}
+ if(button){button.disabled=true;button.textContent="ПРОВЕРКА…";}
+ if(status){status.style.color="var(--muted)";status.textContent="Проверяем промокод…";}
+ try{
+  const d=await authCall("promo_redeem",{code});
+  if(typeof state!=="undefined"&&state){state.balance=Math.max(0,Number(d.balance)||0);if(typeof render==="function")render();}
+  if(status){status.style.color="#65d995";status.textContent="✓ Промокод активирован! Начислено "+Number(d.reward_stars||0).toLocaleString("ru-RU")+" ⭐. Новый баланс: "+Number(d.balance||0).toLocaleString("ru-RU")+" ⭐.";}
+  if(input)input.value="";
+ }catch(e){if(status){status.style.color="#ff8585";status.textContent=e?.message||"Не удалось активировать промокод.";}}
+ finally{if(button){button.disabled=false;button.textContent="АКТИВИРОВАТЬ";}}
+};
+window.refreshAdminPromos=async function(){
+ const box=document.getElementById("adminPromoList");if(!box)return;
+ box.textContent="Загружаем промокоды…";
+ try{
+  const d=await adminAction("promo_list",{});
+  box.replaceChildren();
+  if(!d.promos?.length){box.textContent="Промокодов пока нет.";return;}
+  d.promos.forEach(p=>{
+   const card=document.createElement("div");card.style.cssText="padding:10px;margin-top:8px;border:1px solid var(--border2);border-radius:10px;background:var(--panel2)";
+   const head=document.createElement("div");head.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap";
+   const name=document.createElement("b");name.textContent=p.code+" · "+Number(p.reward_stars).toLocaleString("ru-RU")+" ⭐";
+   const badge=document.createElement("span");badge.textContent=p.is_active?"АКТИВЕН":"ОТКЛЮЧЁН";badge.style.color=p.is_active?"#65d995":"#ff8585";
+   head.append(name,badge);
+   const detail=document.createElement("div");detail.className="small";detail.style.marginTop="5px";
+   detail.textContent="Активаций: "+p.uses_count+"/"+(p.max_uses===null?"∞":p.max_uses)+(p.expires_at?" · до "+new Date(p.expires_at).toLocaleString("ru-RU"):" · без срока");
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.dataset.promoToggle=p.id;toggle.dataset.active=p.is_active?"false":"true";toggle.style.cssText="width:100%;margin-top:8px";
+   toggle.textContent=p.is_active?"ОТКЛЮЧИТЬ":"ВКЛЮЧИТЬ";
+   card.append(head,detail,toggle);box.append(card);
+  });
+ }catch(e){box.textContent="Ошибка загрузки: "+(e?.message||"неизвестная ошибка");}
+};
+async function createAdminPromo(){
+ const code=(document.getElementById("adminPromoCode")?.value||"").trim().toUpperCase();
+ const reward=Number(document.getElementById("adminPromoReward")?.value);
+ const maxUses=Number(document.getElementById("adminPromoMaxUses")?.value||0);
+ const expiresRaw=document.getElementById("adminPromoExpires")?.value||"";
+ const status=document.getElementById("adminPromoStatus"),button=document.getElementById("adminPromoCreate");
+ if(!/^[A-Z0-9_-]{3,24}$/.test(code)){status.textContent="Код: 3–24 символа A–Z, цифры, _ или -.";return;}
+ if(!Number.isSafeInteger(reward)||reward<1||reward>1000000){status.textContent="Награда должна быть от 1 до 1 000 000 ⭐.";return;}
+ if(!Number.isSafeInteger(maxUses)||maxUses<0||maxUses>1000000){status.textContent="Лимит должен быть 0 или от 1 до 1 000 000.";return;}
+ let expiresAt=null;if(expiresRaw){const date=new Date(expiresRaw);if(!Number.isFinite(date.getTime())||date.getTime()<=Date.now()){status.textContent="Укажи будущую дату окончания.";return;}expiresAt=date.toISOString();}
+ button.disabled=true;button.textContent="СОЗДАНИЕ…";
+ try{const d=await adminAction("promo_create",{code,reward_stars:reward,max_uses:maxUses,expires_at:expiresAt});status.style.color="#65d995";status.textContent="✓ Промокод "+d.promo.code+" создан.";document.getElementById("adminPromoCode").value="";document.getElementById("adminPromoReward").value="";document.getElementById("adminPromoMaxUses").value="0";document.getElementById("adminPromoExpires").value="";await window.refreshAdminPromos();}
+ catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось создать промокод");}
+ finally{button.disabled=false;button.textContent="✨ СОЗДАТЬ ПРОМОКОД";}
+}
 document.addEventListener("click",function(event){
  const target=event.target;
  const ban=target&&target.closest?target.closest("#adminBanSubmit"):null;
  const del=target&&target.closest?target.closest("#adminDeleteSubmit"):null;
  if(ban){event.preventDefault();if(typeof window.skebobAdminBanByNickname==="function")window.skebobAdminBanByNickname();else{const s=document.getElementById("adminBanStatus");if(s)s.textContent="Ошибка: скрипт блокировки не загрузился. Обнови страницу.";} }
  if(del){event.preventDefault();if(typeof window.skebobAdminDeleteByNickname==="function")window.skebobAdminDeleteByNickname();else{const s=document.getElementById("adminDeleteStatus");if(s)s.textContent="Ошибка: скрипт удаления не загрузился. Обнови страницу.";} }
+ const redeem=target&&target.closest?target.closest("#playerPromoRedeem"):null;
+ const create=target&&target.closest?target.closest("#adminPromoCreate"):null;
+ const refresh=target&&target.closest?target.closest("#adminPromoRefresh"):null;
+ const toggle=target&&target.closest?target.closest("[data-promo-toggle]"):null;
+ if(redeem){event.preventDefault();window.skebobRedeemPromoCode();}
+ if(create){event.preventDefault();createAdminPromo();}
+ if(refresh){event.preventDefault();window.refreshAdminPromos();}
+ if(toggle){event.preventDefault();const id=toggle.dataset.promoToggle,active=toggle.dataset.active==="true";toggle.disabled=true;adminAction("promo_toggle",{id,active}).then(()=>window.refreshAdminPromos()).catch(e=>{const box=document.getElementById("adminPromoStatus");if(box)box.textContent="Ошибка: "+e.message;}).finally(()=>{toggle.disabled=false;});}
 },true);
-async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof updateNicknameUI==="function")updateNicknameUI();else if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();if(window.skebobIsAdmin&&typeof window.refreshOfficialAdminStats==="function"){window.refreshOfficialAdminStats().catch(e=>console.warn("Admin stats:",e));}return window.skebobIsAdmin;}
+async function refreshAdminStatus(){try{const d=await adminAction("admin_status");window.skebobIsAdmin=d.is_admin===true;}catch(_){window.skebobIsAdmin=false;}if(typeof updateNicknameUI==="function")updateNicknameUI();else if(typeof renderSpecialAccountControls==="function")renderSpecialAccountControls();if(window.skebobIsAdmin&&typeof window.refreshOfficialAdminStats==="function"){window.refreshOfficialAdminStats().catch(e=>console.warn("Admin stats:",e));}if(window.skebobIsAdmin&&typeof window.refreshAdminPromos==="function"){window.refreshAdminPromos().catch(e=>console.warn("Admin promos:",e));}return window.skebobIsAdmin;}
 async function afterAuthReady(){await refreshAdminStatus();if(typeof window.refreshMyPlayerBadge==="function")await window.refreshMyPlayerBadge();try{await window.skebobShowPendingGlobalAnnouncements();await window.skebobShowPendingNotifications();}catch(e){console.warn("Pending messages:",e);}}
 
 window.skebobGrantMoney=async(nickname,amount,reason)=>adminAction("grant_stars",{nickname,amount:Math.round(Number(amount)),reason});
