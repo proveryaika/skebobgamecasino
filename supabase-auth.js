@@ -109,8 +109,8 @@ window.skebobAdminDeleteByNickname=async function(){
  catch(e){status.style.color="#ff8585";status.textContent="Ошибка: "+(e?.message||"не удалось удалить аккаунт");}
  finally{button.disabled=false;button.textContent="🗑️ УДАЛИТЬ АККАУНТ";}
 };
-window.skebobRedeemPromoCode=async function(){
- const input=document.getElementById("playerPromoCode"),status=document.getElementById("playerPromoStatus"),button=document.getElementById("playerPromoRedeem");
+window.skebobRedeemPromoCode=async function(inputId="playerPromoCode",statusId="playerPromoStatus",buttonId="playerPromoRedeem"){
+ const input=document.getElementById(inputId),status=document.getElementById(statusId),button=document.getElementById(buttonId);
  const code=(input?.value||"").trim().toUpperCase();
  if(!/^[A-Z0-9_-]{3,24}$/.test(code)){if(status)status.textContent="Введи код длиной 3–24 символа (A–Z, цифры, _ или -).";return;}
  if(button){button.disabled=true;button.textContent="ПРОВЕРКА…";}
