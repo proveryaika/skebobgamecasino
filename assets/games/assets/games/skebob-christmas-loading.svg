@@ -1,46 +1,101 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="900" height="1600">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#06102f"/><stop offset=".48" stop-color="#102c68"/><stop offset="1" stop-color="#18264d"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a6"/><stop offset=".28" stop-color="#ffc928"/><stop offset=".62" stop-color="#e77a00"/><stop offset="1" stop-color="#743000"/></linearGradient>
- <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#a8dfff"/><stop offset="1" stop-color="#3672c9"/></linearGradient>
- <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#263b65"/><stop offset="1" stop-color="#081326"/></linearGradient>
- <radialGradient id="moon"><stop stop-color="#fff"/><stop offset="1" stop-color="#9fcaff"/></radialGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#02091f"/><stop offset=".48" stop-color="#102d68"/><stop offset="1" stop-color="#07152e"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff"/><stop offset=".72" stop-color="#d6eaff"/><stop offset="1" stop-color="#82b7f4"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a2"/><stop offset=".25" stop-color="#ffce28"/><stop offset=".62" stop-color="#e77a00"/><stop offset="1" stop-color="#783000"/></linearGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#a8dfff"/><stop offset="1" stop-color="#3672c9"/></linearGradient>
+ <linearGradient id="pine" x2="0" y2="1"><stop stop-color="#16856e"/><stop offset="1" stop-color="#032f35"/></linearGradient>
+ <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b8d7f3"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#263d6c"/><stop offset="1" stop-color="#071226"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#fff9b7"/><stop offset=".3" stop-color="#ffd45c"/><stop offset="1" stop-color="#ff8b16" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+ <g id="flake" stroke="#eaf6ff" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M0-15V15M-13-7L13 7M-13 7L13-7"/><path d="M0-15l-4 5m4-5 4 5M0 15l-4-5m4 5 4-5M-13-7l6 1m-6-1 2-5M13 7l-6-1m6 1-2 5M-13 7l6-1m-6 1 2 5M13-7l-6 1m6-1-2-5"/></g>
+ <g id="bauble"><path d="M0-17v-10" stroke="#e7c56a" stroke-width="4"/><circle cy="0" r="17" fill="#c51e39" stroke="#ffd86a" stroke-width="3"/><ellipse cx="-6" cy="-7" rx="4" ry="7" fill="#fff" opacity=".45"/></g>
+ <g id="star"><path d="M0-30L7-9 29-9 11 4 18 27 0 13-18 27-11 4-29-9-7-9Z" fill="#ffe36b" stroke="#fff5ba" stroke-width="3"/></g>
 </defs>
+<!-- winter night -->
 <rect width="900" height="1600" fill="url(#sky)"/>
-<circle cx="710" cy="730" r="115" fill="url(#moon)" opacity=".95" filter="url(#glow)"/>
-<g fill="#fff" opacity=".9"><circle cx="75" cy="95" r="3"/><circle cx="240" cy="180" r="2"/><circle cx="560" cy="90" r="3"/><circle cx="830" cy="260" r="2"/><circle cx="440" cy="700" r="3"/><circle cx="120" cy="560" r="2"/><circle cx="780" cy="510" r="3"/><circle cx="330" cy="820" r="2"/><circle cx="620" cy="360" r="2"/><circle cx="60" cy="940" r="3"/></g>
-<g stroke="#d9efff" stroke-width="3" opacity=".8"><path d="M140 250v36m-18-18h36m-31-13 26 26m0-26-26 26"/><path d="M790 380v34m-17-17h34m-29-12 24 24m0-24-24 24"/><path d="M470 600v30m-15-15h30m-26-11 22 22m0-22-22 22"/></g>
-<!-- skyline -->
-<path d="M0 1120h70v-140h55v100h40V900h60v220h40V1010h65v110h35V860h72v260h40V980h55v140h35V930h80v190h40V1000h58v120h40V960h72v160h58v190H0z" fill="#101c3a" stroke="#51688f" stroke-width="4"/>
-<g fill="#ffd47a" opacity=".75"><path d="M370 900h8v13h-8zm0 28h8v13h-8zm0 28h8v13h-8zm26-56h8v13h-8zm0 28h8v13h-8zm0 28h8v13h-8zM600 980h8v12h-8zm24 0h8v12h-8zm0 26h8v12h-8zM170 1000h8v12h-8zm24 0h8v12h-8z"/></g>
-<path d="M0 1180q220-70 450 0t450 0v420H0z" fill="url(#ground)"/>
-<path d="M0 1240q220-30 450 10t450-10" fill="none" stroke="#b9dfff" stroke-width="8" opacity=".6"/>
-<!-- christmas tree -->
-<g transform="translate(95 650)">
- <path d="M150 80L40 270h65L5 430h105L-15 600h335L225 430h105L225 270h65z" fill="#064b43" stroke="#b9e8d4" stroke-width="7"/>
- <path d="M150 600v100" stroke="#5b3524" stroke-width="36"/>
- <g fill="#ffdf59" filter="url(#glow)"><circle cx="150" cy="105" r="12"/><circle cx="90" cy="290" r="10"/><circle cx="220" cy="330" r="10"/><circle cx="70" cy="470" r="10"/><circle cx="250" cy="500" r="10"/><circle cx="150" cy="390" r="10"/></g>
- <g fill="#d92742" stroke="#ffe3a0" stroke-width="4"><circle cx="130" cy="240" r="20"/><circle cx="245" cy="410" r="18"/><circle cx="95" cy="540" r="18"/><circle cx="190" cy="560" r="16"/></g>
- <path d="M150 5l12 28 31 3-23 20 7 30-27-16-27 16 7-30-23-20 31-3z" fill="#ffe16b" stroke="#fff5bd" stroke-width="4" filter="url(#glow)"/>
+<circle cx="690" cy="680" r="150" fill="#9fcaff" opacity=".15" filter="url(#glow)"/><circle cx="690" cy="680" r="119" fill="url(#moon)"/>
+<g fill="#fff" opacity=".9"><circle cx="62" cy="92" r="3"/><circle cx="180" cy="190" r="2"/><circle cx="765" cy="110" r="3"/><circle cx="840" cy="360" r="2"/><circle cx="88" cy="490" r="2"/><circle cx="400" cy="150" r="3"/><circle cx="540" cy="250" r="2"/><circle cx="315" cy="690" r="3"/><circle cx="820" cy="820" r="2"/><circle cx="120" cy="840" r="3"/><circle cx="480" cy="520" r="2"/></g>
+<g><use href="#flake" transform="translate(82 330) scale(1.2)"/><use href="#flake" transform="translate(790 470) scale(.8)"/><use href="#flake" transform="translate(490 790) scale(1.1)"/><use href="#flake" transform="translate(245 580) scale(.7)"/><use href="#flake" transform="translate(830 960) scale(1.3)"/></g>
+<!-- distant pine hills and village -->
+<path d="M0 1030Q170 940 330 1015T650 1000T900 980V1600H0Z" fill="#101f43"/>
+<g fill="#07182f" stroke="#304a77" stroke-width="5">
+ <path d="M20 1110V930h80v180M112 1110V860h85v250M205 1110V965h65v145M570 1110V930h92v180M675 1110V875h82v235M770 1110V960h110v150"/>
 </g>
-<!-- lamp -->
-<g transform="translate(30 720)"><path d="M75 310v420" stroke="#141a2d" stroke-width="25"/><path d="M30 310h90l-12-120H42z" fill="#ffbf43" stroke="#161a2c" stroke-width="15"/><path d="M42 200q33-60 66 0" fill="none" stroke="#161a2c" stroke-width="15"/><circle cx="75" cy="250" r="40" fill="#ffd66b" opacity=".5" filter="url(#glow)"/></g>
+<g fill="#ffd47a" opacity=".85"><path d="M133 895h10v16h-10zm35 32h10v16h-10zm-35 42h10v16h-10zm480-8h10v16h-10zm34-47h10v16h-10zm-22 80h10v16h-10zm165-88h10v16h-10zm-35 52h10v16h-10z"/></g>
+<g fill="#092f37"><path d="M0 1050l48-130 48 130h-30l50 105H0zM760 1060l55-160 55 160h-36l66 125H730zM520 1050l40-120 40 120h-25l42 90h-110z"/></g>
+<!-- glowing village -->
+<g>
+ <path d="M480 1110l85-145 90 145z" fill="#172b50" stroke="#8ab6e8" stroke-width="5"/>
+ <path d="M565 965v-72l35-55 36 55v72" fill="#20375d" stroke="#d3e8ff" stroke-width="5"/>
+ <path d="M550 1015h32v42h-32zm55 0h32v42h-32z" fill="#ffbf53"/>
+ <path d="M670 1110l50-100 55 100z" fill="#1b3156" stroke="#8ab6e8" stroke-width="5"/>
+ <path d="M712 1010v-52l28-38 28 38v52" fill="#20375d" stroke="#d3e8ff" stroke-width="4"/>
+ <g fill="#ffc85c"><rect x="705" y="1030" width="13" height="22"/><rect x="735" y="1030" width="13" height="22"/><rect x="590" y="1080" width="14" height="23"/><rect x="620" y="1080" width="14" height="23"/></g>
+</g>
+<!-- frozen lake -->
+<path d="M0 1110Q210 1070 420 1120T900 1100V1600H0Z" fill="url(#ground)"/>
+<path d="M0 1190Q190 1145 380 1190T900 1170" fill="none" stroke="#8bbbe8" stroke-width="10" opacity=".45"/>
+<path d="M0 1260Q180 1220 360 1260T900 1240" fill="none" stroke="#e0f5ff" stroke-width="4" opacity=".2"/>
+<path d="M400 1140l-60 360h240l-95-360z" fill="#f7c66c" opacity=".16" filter="url(#glow)"/>
+<!-- decorated fir tree -->
+<g>
+ <path d="M275 740L110 1035h95l-145 250h430l-145-250h95z" fill="url(#pine)" stroke="#a8e7d4" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M275 740L110 1035h95l-145 250h430l-145-250h95z" fill="none" stroke="#d8fff1" stroke-width="3" opacity=".7"/>
+ <path d="M265 1278v55h40v-55" fill="#71411e"/>
+ <use href="#star" transform="translate(275 724) scale(1.55)" filter="url(#glow)"/>
+ <g fill="#ffd54c" filter="url(#glow)"><circle cx="245" cy="850" r="10"/><circle cx="330" cy="950" r="9"/><circle cx="190" cy="1050" r="10"/><circle cx="305" cy="1110" r="10"/><circle cx="230" cy="1190" r="10"/><circle cx="380" cy="1205" r="9"/></g>
+ <use href="#bauble" transform="translate(205 970) scale(1.05)"/><use href="#bauble" transform="translate(355 1090) scale(.95)"/><use href="#bauble" transform="translate(180 1210) scale(.9)"/><use href="#bauble" transform="translate(300 1250) scale(.85)"/>
+ <path d="M155 900Q270 980 390 1020M120 1100Q270 1155 430 1180" fill="none" stroke="#f6d46a" stroke-width="5" stroke-dasharray="3 15" opacity=".9"/>
+</g>
+<!-- lamppost -->
+<g>
+ <circle cx="88" cy="900" r="120" fill="url(#lamp)" opacity=".8"/>
+ <path d="M72 1240V700q0-30 30-30h8v45h-10v525" fill="#101b31" stroke="#34405c" stroke-width="8"/>
+ <path d="M48 720h95l-12-85q-35-55-70 0z" fill="#17243a" stroke="#080f20" stroke-width="9"/>
+ <path d="M62 705h66l-10-66q-24-36-46 0z" fill="#ffcf55" filter="url(#glow)"/>
+ <path d="M45 720h100M55 620h80" stroke="#111a2b" stroke-width="10"/>
+ <path d="M78 575v-35h35v35" fill="none" stroke="#101b31" stroke-width="12"/>
+</g>
 <!-- bench -->
-<g transform="translate(35 1300)"><path d="M0 0h340v35H0zm20 58h320v30H20zm35 30-15 120m260-120 20 120" fill="#7b3924" stroke="#d79a5b" stroke-width="12"/><path d="M10 0l-30 180m350-180 30 180" stroke="#151b2d" stroke-width="22"/></g>
-<!-- snowman -->
-<g transform="translate(700 1240)"><circle cx="80" cy="160" r="82" fill="#f3f8ff" stroke="#a9d8f8" stroke-width="7"/><circle cx="80" cy="55" r="58" fill="#f7fbff" stroke="#a9d8f8" stroke-width="7"/><path d="M80 55l55 15-55 18z" fill="#f28b31"/><circle cx="62" cy="42" r="7"/><circle cx="100" cy="42" r="7"/><path d="M54 83q26 25 52 0" fill="none" stroke="#293b5c" stroke-width="5"/><path d="M25 0h110l-15-48H45z" fill="#111a33"/><path d="M25 0h110" stroke="#d93648" stroke-width="15"/><path d="M20 105q60 25 120 0" fill="none" stroke="#d72c44" stroke-width="24"/></g>
-<!-- gifts -->
-<g transform="translate(20 1450)"><rect width="95" height="95" fill="#c51e3a" stroke="#ffe2a1" stroke-width="5"/><path d="M45 0v95M0 42h95" stroke="#f8d46a" stroke-width="13"/><rect x="110" y="35" width="85" height="70" fill="#1763a5" stroke="#e9f2ff" stroke-width="5"/><path d="M150 35v70m-40-35h85" stroke="#ffdb6c" stroke-width="11"/></g>
-<!-- logo -->
-<g text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="1000">
- <path d="M450 82l-24 52-56 8 40 38-10 56 50-27 50 27-10-56 40-38-56-8z" fill="url(#gold)" stroke="#542800" stroke-width="10" filter="url(#glow)"/>
- <text x="450" y="350" font-size="142" fill="#180b13" stroke="#120916" stroke-width="28" paint-order="stroke" opacity=".9">SKEBOB</text>
- <text x="450" y="340" font-size="142" fill="url(#gold)" stroke="#6b3000" stroke-width="12" paint-order="stroke">SKEBOB</text>
- <text x="450" y="490" font-size="132" fill="#080d22" stroke="#10162e" stroke-width="28" paint-order="stroke">GAME</text>
- <text x="450" y="480" font-size="132" fill="url(#ice)" stroke="#233f83" stroke-width="12" paint-order="stroke">GAME</text>
+<g transform="translate(40 1290)">
+ <path d="M15 90l-18 190m315-190 24 190M55 80l-30 170m255-170 30 170" stroke="#171c2c" stroke-width="20"/>
+ <path d="M5 70h300v35H5zM10 120h290v34H10zM15 170h280v32H15z" fill="#8c4a26" stroke="#422b26" stroke-width="8"/>
+ <path d="M25 25q140-35 270 0v45H25z" fill="#a45b2e" stroke="#422b26" stroke-width="9"/>
+ <path d="M60 35q90 15 155 2v145q-75 40-155-5z" fill="#a90031" opacity=".92"/>
+ <path d="M80 55l20 20-20 20-20-20zM170 100l18 18-18 18-18-18z" fill="none" stroke="#fff1d2" stroke-width="5"/>
 </g>
-<!-- snowflakes foreground -->
-<g fill="#fff" opacity=".8" font-size="38" font-family="Arial"><text x="35" y="570">❄</text><text x="820" y="620">❄</text><text x="500" y="1140">❄</text><text x="600" y="1500">❄</text><text x="440" y="1320">❄</text></g>
+<!-- snowman -->
+<g transform="translate(735 1290)">
+ <ellipse cx="0" cy="150" rx="95" ry="110" fill="#d9edff" stroke="#89b6df" stroke-width="9"/>
+ <circle cy="25" r="70" fill="url(#snow)" stroke="#8db8df" stroke-width="8"/>
+ <path d="M-65-34h130l-10-25h-110z" fill="#bb1736"/><path d="M-52-60l14-62h78l14 62z" fill="#17243e" stroke="#0a1429" stroke-width="8"/><path d="M-38-123h80" stroke="#b11d36" stroke-width="13"/>
+ <circle cx="-24" cy="12" r="7" fill="#14233e"/><circle cx="24" cy="12" r="7" fill="#14233e"/>
+ <path d="M-5 30l62 16-62 15z" fill="#ff8b24"/>
+ <path d="M-38 55q38 34 76 0" fill="none" stroke="#25354b" stroke-width="6" stroke-linecap="round"/>
+ <path d="M-55 85q55 28 110 0l-7 32q-45 24-96 0z" fill="#b21d3a"/>
+ <circle cx="-5" cy="130" r="7" fill="#4a5972"/><circle cx="-5" cy="165" r="7" fill="#4a5972"/>
+</g>
+<!-- gifts -->
+<g transform="translate(28 1480)"><rect width="92" height="85" fill="#b31636" stroke="#e8bd72" stroke-width="7"/><path d="M44 0v85M0 40h92" stroke="#f7d36b" stroke-width="13"/><path d="M45 0q-50-45-36-4 13 18 36 4 35-45 42-5 0 20-42 5" fill="none" stroke="#ffdc79" stroke-width="9"/></g>
+<g transform="translate(145 1510)"><rect width="92" height="70" fill="#17518c" stroke="#e8bd72" stroke-width="7"/><path d="M44 0v70M0 34h92" stroke="#f7d36b" stroke-width="12"/></g>
+<!-- overhead snowy branches -->
+<g fill="none" stroke-linecap="round">
+ <path d="M-30 110Q90 25 245 90M-15 145Q100 65 235 135M650 80Q790 5 930 100M670 125Q800 45 920 150" stroke="#07503f" stroke-width="22"/>
+ <path d="M-25 80Q80 12 205 67M700 50Q810-5 920 80" stroke="#f2f8ff" stroke-width="13"/>
+ <g stroke="#0d6b4c" stroke-width="9"><path d="M40 95l-40-45m80 32L55 25m100 48l-10-55m650 55l-5-55m75 60 35-48m-90 72 35 45"/></g>
+</g>
+<g><use href="#bauble" transform="translate(95 170) scale(1.4)"/><use href="#bauble" transform="translate(810 160) scale(1.3)"/><use href="#bauble" transform="translate(725 280) scale(.85)"/><use href="#bauble" transform="translate(170 275) scale(.8)"/></g>
+<!-- title plate and logo -->
+<g text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" paint-order="stroke fill">
+ <path d="M245 110L270 55l25 55 58-8-42 43 12 59-53-30-52 30 12-59-42-43z" fill="url(#gold)" stroke="#5a2600" stroke-width="12" transform="translate(175 0) scale(.9)"/>
+ <text x="450" y="385" font-size="128" fill="url(#gold)" stroke="#291324" stroke-width="27" stroke-linejoin="round">SKEBOB</text>
+ <text x="450" y="385" font-size="128" fill="url(#gold)" stroke="#6b3000" stroke-width="8" stroke-linejoin="round">SKEBOB</text>
+ <text x="450" y="515" font-size="125" fill="url(#ice)" stroke="#07152e" stroke-width="27" stroke-linejoin="round">GAME</text>
+ <text x="450" y="515" font-size="125" fill="url(#ice)" stroke="#244b8d" stroke-width="7" stroke-linejoin="round">GAME</text>
+</g>
+<!-- snowflakes in foreground -->
+<g><use href="#flake" transform="translate(450 610) scale(1.3)"/><use href="#flake" transform="translate(520 1380) scale(1.1)"/><use href="#flake" transform="translate(610 450) scale(.8)"/><use href="#flake" transform="translate(360 900) scale(.8)"/><use href="#flake" transform="translate(860 1200) scale(.9)"/></g>
 </svg>
