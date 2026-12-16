@@ -4371,74 +4371,15 @@ return[];
 }
 
 function activatePromo(){
-
-const input=
-document.getElementById(
-"promoInput"
-);
-
-const status=
-document.getElementById(
-"promoStatus"
-);
-
-const code=
-input.value
-.trim()
-.toUpperCase();
-
-if(!PROMOCODES[code]){
-
-status.style.color=
-"#e34b55";
-
-status.textContent=
-"❌ Неверный промокод.";
-
-return;
-
-}
-
-const used=
-getUsedPromocodes();
-
-if(
-used.includes(code)
-){
-
-status.style.color=
-"#e34b55";
-
-status.textContent=
-"Ошибка вы уже вводили данный промокод";
-
-alert(
-"Ошибка вы уже вводили данный промокод"
-);
-
-return;
-
-}
-
-used.push(code);
-
-storageSet(
-"skebobUsedPromocodes",
-JSON.stringify(used)
-);
-
-state.balance+=
-PROMOCODES[code].reward;
-
-save();
-
-status.style.color=
-"#24cf78";
-
-status.textContent="✅ Получено +"+formatMoney(PROMOCODES[code].reward);
-
-input.value="";
-
+ const input=document.getElementById("promoInput");
+ const status=document.getElementById("promoStatus");
+ if(!input||!status)return;
+ const code=(input.value||"").trim().toUpperCase();
+ if(!code){status.style.color="#e34b55";status.textContent="❌ Введи промокод.";return;}
+ if(typeof window.skebobRedeemPromoCode!=="function"){
+  status.style.color="#e34b55";status.textContent="❌ Сервис промокодов загружается. Обнови страницу.";return;
+ }
+ window.skebobRedeemPromoCode("promoInput","promoStatus","promoActivate");
 }
 
 /* =========================
@@ -7538,7 +7479,7 @@ window.refreshLeaderboard=async function(){
 
 
 <!-- Авторизация SKEBOB через Supabase. -->
-<script src="./supabase-auth.js?v=promo-codes-20261216-1"></script>
+<script src="./supabase-auth.js?v=promo-codes-legacy-fix-20261216-2"></script>
 <script>window.addEventListener("load",()=>{if(typeof window.initSupabaseAuth==="function")window.initSupabaseAuth();});</script>
 
 <script>
